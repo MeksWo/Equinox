@@ -415,7 +415,7 @@ private fun ActionsRow(modifier: Modifier, content: @Composable () -> Unit) {
  * height of the controls beside it. On floating chrome it is cut from the same
  * surface as those controls, its glyphs and words in the glass's content
  * colour; on the plain bar it keeps the field's own fill. Same shape and size
- * either way, so turning Liquid Glass off changes the material and nothing else.
+ * either way, so turning Smoked Glass off changes the material and nothing else.
  */
 @Composable
 private fun AccessoryPill(
@@ -505,7 +505,7 @@ private fun artworkPageSurface(
                 )
             },
         )
-        // Directional specular glass rim matching iOS 26 Liquid Glass.
+        // Directional specular glass rim for Equinox Smoked Glass.
         .glassSpecularBorder(shape)
 }
 

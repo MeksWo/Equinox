@@ -3562,7 +3562,7 @@ private fun EquinoxApp(
                 // Apple's scroll edge: what passes up under the status bar and the
                 // controls is blurred — hardest at the top, none just below the
                 // controls — rather than faded out to the page colour. It is a
-                // Liquid Glass option: with glass off, the Progressive Blur setting
+                // Smoked Glass option: with glass off, the Progressive Blur setting
                 // off, or under reduce dynamic blur, the bottom floor's own fade
                 // stands in, turned upside down, so both edges share its curve
                 // and colour.

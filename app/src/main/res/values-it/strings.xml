@@ -126,7 +126,7 @@
     <string name="no_dolby_atmos">Nessun pannello Dolby Atmos su questo dispositivo</string>
     <string name="dolby_atmos_open_failed">Impossibile aprire le impostazioni Dolby Atmos</string>
     <string name="software_update">Aggiornamento software</string>
-    <string name="update_ready_body">equinox %1$s è pronto da installare.</string>
+    <string name="update_ready_body">Equinox %1$s è pronto da installare.</string>
     <string name="download_now">Scarica ora</string>
     <string name="install_now">Installa ora</string>
     <string name="remind_me_later">Ricordamelo più tardi</string>
@@ -1350,7 +1350,7 @@
     <string name="update_available_badge">NEW</string>
     <string name="update_available_subtitle">Equinox %1$s is available on GitHub</string>
     <string name="update_check_subtitle">Check GitHub Releases for new versions</string>
-    <string name="update_auto_check">Check for updates automatically</string>
+    <string name="update_auto_check">Auto-check updates</string>
     <string name="update_auto_check_subtitle">Notify when a new GitHub Release is published</string>
     <string name="update_install_in_app">Download &amp; install in app</string>
     <string name="update_download_browser">Download via browser</string>

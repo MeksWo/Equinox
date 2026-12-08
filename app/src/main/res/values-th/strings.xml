@@ -102,7 +102,7 @@
     <string name="no_dolby_atmos">อุปกรณ์นี้ไม่มีแผงควบคุม Dolby Atmos</string>
     <string name="dolby_atmos_open_failed">เปิดการตั้งค่า Dolby Atmos ไม่ได้</string>
     <string name="software_update">การอัปเดตซอฟต์แวร์</string>
-    <string name="update_ready_body">equinox %1$s พร้อมติดตั้งแล้ว</string>
+    <string name="update_ready_body">Equinox %1$s พร้อมติดตั้งแล้ว</string>
     <string name="download_now">ดาวน์โหลดตอนนี้</string>
     <string name="install_now">ติดตั้งตอนนี้</string>
     <string name="remind_me_later">เตือนฉันภายหลัง</string>
@@ -1394,7 +1394,7 @@
     <string name="update_available_badge">NEW</string>
     <string name="update_available_subtitle">Equinox %1$s is available on GitHub</string>
     <string name="update_check_subtitle">Check GitHub Releases for new versions</string>
-    <string name="update_auto_check">Check for updates automatically</string>
+    <string name="update_auto_check">Auto-check updates</string>
     <string name="update_auto_check_subtitle">Notify when a new GitHub Release is published</string>
     <string name="update_install_in_app">Download &amp; install in app</string>
     <string name="update_download_browser">Download via browser</string>

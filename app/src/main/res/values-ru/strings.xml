@@ -113,7 +113,7 @@
     <string name="no_dolby_atmos">На этом устройстве нет панели Dolby Atmos</string>
     <string name="dolby_atmos_open_failed">Не удалось открыть настройки Dolby Atmos</string>
     <string name="software_update">Обновление ПО</string>
-    <string name="update_ready_body">equinox %1$s готов к установке.</string>
+    <string name="update_ready_body">Equinox %1$s готов к установке.</string>
     <string name="download_now">Загрузить сейчас</string>
     <string name="install_now">Установить сейчас</string>
     <string name="remind_me_later">Напомнить позже</string>
@@ -1443,7 +1443,7 @@
     <string name="update_available_badge">NEW</string>
     <string name="update_available_subtitle">Equinox %1$s is available on GitHub</string>
     <string name="update_check_subtitle">Check GitHub Releases for new versions</string>
-    <string name="update_auto_check">Check for updates automatically</string>
+    <string name="update_auto_check">Auto-check updates</string>
     <string name="update_auto_check_subtitle">Notify when a new GitHub Release is published</string>
     <string name="update_install_in_app">Download &amp; install in app</string>
     <string name="update_download_browser">Download via browser</string>

@@ -89,4 +89,12 @@ class AppUpdateCheckerTest {
         assertEquals("Equinox-v1.0.1.apk", AppUpdateChecker.sanitizeApkFileName("../../Equinox-v1.0.1.apk"))
         assertEquals("safe_name.apk", AppUpdateChecker.sanitizeApkFileName("safe name.apk"))
     }
+
+    @Test
+    fun isTrustedHttpsUrlAllowsOnlyOfficialGitHubHosts() {
+        assertTrue(AppUpdateChecker.isTrustedHttpsUrl("https://github.com/MeksWo/Equinox/releases/download/v1.0.1/Equinox-v1.0.1-arm64-v8a.apk"))
+        assertTrue(AppUpdateChecker.isTrustedHttpsUrl("https://objects.githubusercontent.com/some-asset"))
+        assertTrue(!AppUpdateChecker.isTrustedHttpsUrl("http://github.com/MeksWo/Equinox"))
+        assertTrue(!AppUpdateChecker.isTrustedHttpsUrl("https://evil.example.com/fake.apk"))
+    }
 }

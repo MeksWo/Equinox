@@ -938,7 +938,7 @@ fun SettingsScreen(
                 )
             }
             val fontTitle = stringResource(R.string.font)
-            row(fontTitle, "typeface", "sf pro", "legacy") {
+            row(fontTitle, "typeface", "space grotesk", "inter", "classic") {
                 SettingsRow(
                     icon = EquinoxUiIcons.Font,
                     title = fontTitle,
@@ -1001,7 +1001,7 @@ fun SettingsScreen(
                 )
             }
             // One line, like Direct Source Stream under Sources, and only while
-            // Liquid Glass is on: it qualifies the glass rather than standing on
+            // Smoked Glass is on: it qualifies the glass rather than standing on
             // its own. Its own switch because it costs frames of its own. Reduce
             // dynamic blur turns it off.
             if (smokedGlass && liquidGlassSupported) {

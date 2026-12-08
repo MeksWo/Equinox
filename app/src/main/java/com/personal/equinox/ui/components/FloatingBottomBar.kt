@@ -71,7 +71,7 @@ data class BottomTab(
  * The gap between the pill's glass edge and the tabs inside it.
  *
  * Apple's selection sits about 4pt in from its tab bar's edge, measured off
- * the WWDC Liquid Glass frames; it was 8 here, then 6.
+ * the refracting floating bar frames; kept compact at 6dp.
  *
  * Shared with [GlassNavBar], which is meant to measure the same as this bar
  * rather than merely near it.
@@ -127,7 +127,7 @@ internal val TAB_ICON_LABEL_GAP = 1.dp
  */
 internal val TAB_ICON_SIZE = 28.dp
 
-/** A tab's label: Apple's 10pt, letter-spaced as SF Pro Text sets it. */
+/** A tab's label: Compact 10pt tab label with balanced letter-spacing. */
 @Composable
 internal fun tabLabelStyle(): TextStyle =
     MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.5.sp)

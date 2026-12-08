@@ -1014,7 +1014,7 @@ fun MessageState(
             textAlign = TextAlign.Center,
         )
         if (actionLabel != null && onAction != null) {
-            Button(onClick = onAction) { Text(actionLabel) }
+            Button(onClick = onAction, shape = RoundedCornerShape(12.dp)) { Text(actionLabel) }
         }
     }
 }

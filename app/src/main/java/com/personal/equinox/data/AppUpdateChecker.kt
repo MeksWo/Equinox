@@ -1,5 +1,6 @@
 package com.personal.equinox.data
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -10,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -352,8 +354,8 @@ object AppUpdateChecker {
      */
     fun downloadAndInstall(context: Context, info: AppUpdateInfo) {
         val url = info.apkUrl
-        if (url.isNullOrBlank()) {
-            openInBrowser(context, info)
+        if (url.isNullOrBlank() || !isTrustedHttpsUrl(url)) {
+            openInBrowser(context, info, preferReleasePage = true)
             return
         }
         val appContext = context.applicationContext
@@ -494,7 +496,8 @@ object AppUpdateChecker {
      * in the user's browser without requiring in-app package install permission.
      */
     fun openInBrowser(context: Context, info: AppUpdateInfo, preferReleasePage: Boolean = false) {
-        val url = if (preferReleasePage) info.htmlUrl else (info.apkUrl ?: info.htmlUrl)
+        val raw = if (preferReleasePage) info.htmlUrl else (info.apkUrl ?: info.htmlUrl)
+        val url = raw.takeIf(::isTrustedHttpsUrl) ?: RELEASES_PAGE_URL
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -531,10 +534,22 @@ object AppUpdateChecker {
                 context.packageManager.getPackageArchiveInfo(file.absolutePath, 0)
             }
         }.getOrNull() ?: return false
-        return archiveInfo.packageName == context.packageName
+        if (archiveInfo.packageName != context.packageName) return false
+        val archiveCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            archiveInfo.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            archiveInfo.versionCode.toLong()
+        }
+        return archiveCode >= BuildConfig.VERSION_CODE.toLong()
     }
 
     private fun postUpdateNotification(context: Context, info: AppUpdateInfo) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(
             NotificationChannel(
@@ -564,6 +579,13 @@ object AppUpdateChecker {
     }
 
     // ---- Pure testable logic ------------------------------------------------
+
+    internal fun isTrustedHttpsUrl(url: String): Boolean {
+        val lower = url.trim().lowercase()
+        return lower.startsWith("https://github.com/") ||
+            lower.startsWith("https://objects.githubusercontent.com/") ||
+            lower.startsWith("https://release-assets.githubusercontent.com/")
+    }
 
     internal fun sanitizeApkFileName(raw: String): String =
         raw.substringAfterLast('/').substringAfterLast('\\')

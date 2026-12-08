@@ -139,7 +139,7 @@ private const val DARK_INDICATOR_OPACITY = 0.13f
  *
  * This keeps the same translucent tint, directional highlight and hairline as
  * [smokedGlass], but intentionally performs no backdrop capture, blur, lens
- * refraction or shadow rendering. When Liquid Glass is disabled or unsupported,
+ * refraction or shadow rendering. When Smoked Glass is disabled or unsupported,
  * [fallbackColor] preserves the control's existing filled appearance.
  */
 @Composable
@@ -180,7 +180,7 @@ fun Modifier.lightweightSmokedGlass(
  * Over a flat, stable page the blur and lens of [smokedGlass] would sample a
  * single colour and change nothing a reader could see; the rim is the part
  * that reads as glass. No backdrop capture, so it costs a stroke. Nothing at
- * all while Liquid Glass is off or unsupported.
+ * all while Smoked Glass is off or unsupported.
  */
 @Composable
 fun Modifier.smokedGlassRim(shape: CornerBasedShape): Modifier {

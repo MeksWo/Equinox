@@ -73,5 +73,5 @@ One specific geometric motif, never stacked with glow or endless pulsing loops:
 
 ## Purpose Reasons Log (R-31)
 - **Why Smoked Obsidian + Artwork Accent:** Music artwork is colorful by nature; neutral obsidian framing lets every album define the mood without clashing with fixed brand neon.
-- **Why Eclipse Ring Motif:** Directly echoes the `EQUINOX` X-Vinyl monogram's eclipse circle, replacing copied Apple Music/BitChord visual signatures with an original, minimal language.
+- **Why Eclipse Ring Motif:** Directly echoes the `EQUINOX` X-Vinyl monogram's eclipse circle, establishing an original, minimal identity language across primary and secondary screens.
 - **Why Dialed-Back Glass:** Keeps the spatial clarity and thumb ergonomics of floating navigation while removing visual distortion and glossy distraction.

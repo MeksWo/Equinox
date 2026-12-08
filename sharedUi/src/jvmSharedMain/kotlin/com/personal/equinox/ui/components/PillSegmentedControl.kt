@@ -45,9 +45,9 @@ import kotlin.math.roundToInt
  * Apple's segmented control: a squircle track in the tertiary fill, and the
  * selected segment a squircle pill that slides between the others.
  *
- * The proportions are the Liquid Glass mode picker's, but both shapes are flat
+ * The proportions are the Equinox segmented mode picker's, but both shapes are flat
  * fills — no backdrop is sampled — so it looks and costs the same whether
- * Liquid Glass is on or off.
+ * Smoked Glass is on or off.
  *
  * Every "pick one of these" in the app — Settings' choices, a folder's
  * Songs / Albums / Artists tabs, Search's sources and its YouTube filters.

@@ -12,7 +12,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * A pill cut as a fully rounded squircle, the way Liquid Glass draws its capsules.
+ * A pill cut as a fully rounded squircle, for Equinox's smooth squircle edges.
  *
  * Fully rounded like a capsule — each end spans the whole height and reaches in
  * half of it, with no straight run — but each quarter of an end is a

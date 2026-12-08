@@ -252,7 +252,7 @@ dependencies {
     // ---- Compose (Material 3) ----
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
-    // Pinned above the BOM's 1.7.6: [IosOverscroll] uses OverscrollFactory,
+    // Pinned above the BOM's 1.7.6: [EquinoxOverscroll] uses OverscrollFactory,
     // which that version doesn't have. Newer foundation alongside the BOM's
     // older ui/material3 is a combination Compose supports deliberately —
     // foundation depends on ui, not the reverse — and this exact pairing was
