@@ -18,6 +18,9 @@ Every release increments `equinoxVersionCode` and `equinoxVersionName` in `build
   - Multi-provider word- and line-synced lyrics backed by unified `LyricsMatcher` identity validation (normalized titles, recording-variant parity, multi-script artist overlap, duration and timestamp sanity checks), live translation, and shareable PNG lyric cards.
 - **Equinox Orbit (On-Device Listening Recap)**:
   - Private weekly, monthly, yearly, and lifetime listening summaries presented on an editorial `1.68:1` Vinyl Sleeve card with interactive stories and shareable PNG posters.
+- **Built-In GitHub Auto-Updater**:
+  - Automatic startup & periodic `WorkManager` checks against `MeksWo/Equinox` GitHub Releases (`ETag`-cached) with one-shot notifications per release tag, plus manual **Settings -> Software Update** check and toggle.
+  - Supports **both** install modes inside the Equinox Update Dialog: **Option A** (in-app ABI-matched APK download with progress bar, package verification, and `FileProvider` install) and **Option B** (direct browser / GitHub Release download).
 - **Ecosystem**:
   - Android Auto browsing, Google Cast support, 3 home-screen widget formats (`2x2`, `4x2`, compact squircle), and a dedicated `:tv` Android TV / Google TV module with browser-based QR sign-in and remote control.
 - **Release Signing**:

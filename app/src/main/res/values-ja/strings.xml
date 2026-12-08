@@ -1382,4 +1382,25 @@
     <string name="history_group_this_week">This week</string>
     <string name="history_group_earlier">Earlier</string>
     <string name="history_title">Listening History</string>
+    <string name="app_updates_channel">App updates</string>
+    <string name="update_checking">Checking GitHub Releases…</string>
+    <string name="update_up_to_date_title">Up to date</string>
+    <string name="update_up_to_date_body">Equinox %1$s is the latest release.</string>
+    <string name="update_available_badge">NEW</string>
+    <string name="update_available_subtitle">Equinox %1$s is available on GitHub</string>
+    <string name="update_check_subtitle">Check GitHub Releases for new versions</string>
+    <string name="update_auto_check">Check for updates automatically</string>
+    <string name="update_auto_check_subtitle">Notify when a new GitHub Release is published</string>
+    <string name="update_install_in_app">Download &amp; install in app</string>
+    <string name="update_download_browser">Download via browser</string>
+    <string name="update_view_on_github">View release notes on GitHub</string>
+    <string name="update_skip_version">Skip</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading_title">Downloading %1$s</string>
+    <string name="update_unknown_sources_hint">If prompted, allow Equinox to install apps, then tap Install Now.</string>
+    <string name="update_check_failed">Could not check for updates (%1$s).</string>
+    <string name="update_check_failed_generic">Could not reach GitHub Releases. Check your connection.</string>
+    <string name="update_download_failed">Download failed (%1$s).</string>
+    <string name="update_download_failed_generic">APK download interrupted. Try again or download via browser.</string>
+    <string name="update_invalid_apk">Downloaded file did not verify as an Equinox APK.</string>
 </resources>

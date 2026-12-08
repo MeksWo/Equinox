@@ -257,6 +257,12 @@ object AppSettings {
      */
     val syncDownloadedPlaylists = MutableStateFlow(false)
 
+    /** Periodically check GitHub Releases for newer Equinox versions. */
+    val autoCheckUpdates = MutableStateFlow(true)
+
+    /** Version tag the user chose to skip prompting for. */
+    val skippedUpdateVersion = MutableStateFlow("")
+
     /** Whether the active network charges for data. `null` while offline. */
     val meteredConnection = MutableStateFlow<Boolean?>(null)
 
@@ -1104,6 +1110,8 @@ object AppSettings {
         discordButton2Text.value = prefs.getString(KEY_DISCORD_BUTTON_2_TEXT, "").orEmpty()
         discordButton2Visible.value = prefs.getBoolean(KEY_DISCORD_BUTTON_2_VISIBLE, true)
         discordInfoDismissed.value = prefs.getBoolean(KEY_DISCORD_INFO_DISMISSED, false)
+        autoCheckUpdates.value = prefs.getBoolean(KEY_AUTO_CHECK_UPDATES, true)
+        skippedUpdateVersion.value = prefs.getString(KEY_SKIPPED_UPDATE_VERSION, "").orEmpty()
     }
 
     /**
@@ -1768,6 +1776,16 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_SYNC_DOWNLOADED_PLAYLISTS, value).apply()
     }
 
+    fun setAutoCheckUpdates(value: Boolean) {
+        autoCheckUpdates.value = value
+        prefs.edit().putBoolean(KEY_AUTO_CHECK_UPDATES, value).apply()
+    }
+
+    fun setSkippedUpdateVersion(value: String) {
+        skippedUpdateVersion.value = value
+        prefs.edit().putString(KEY_SKIPPED_UPDATE_VERSION, value).apply()
+    }
+
     fun setLastfmPrimaryArtistOnly(value: Boolean) {
         lastfmPrimaryArtistOnly.value = value
         prefs.edit().putBoolean(KEY_LASTFM_PRIMARY_ARTIST_ONLY, value).apply()
@@ -2297,6 +2315,8 @@ object AppSettings {
     private const val KEY_DISCORD_BUTTON_2_VISIBLE = "discord_button_2_visible"
     private const val KEY_DISCORD_INFO_DISMISSED = "discord_info_dismissed"
     private const val KEY_LAST_VERSION_CODE = "last_version_code"
+    private const val KEY_AUTO_CHECK_UPDATES = "auto_check_updates"
+    private const val KEY_SKIPPED_UPDATE_VERSION = "skipped_update_version"
 }
 
 

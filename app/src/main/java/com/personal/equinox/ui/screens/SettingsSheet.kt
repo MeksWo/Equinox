@@ -1,5 +1,6 @@
 package com.personal.equinox.ui.screens
 
+import com.personal.equinox.data.AppUpdateChecker
 import com.personal.equinox.ui.icons.EquinoxUiIcons
 import android.content.Context
 import androidx.annotation.StringRes
@@ -334,6 +335,8 @@ fun SettingsScreen(
     var importStatus by remember { mutableStateOf<String?>(null) }
     var confirmImport by remember { mutableStateOf(false) }
     var confirmClearSongCache by remember { mutableStateOf(false) }
+    val autoCheckUpdates by AppSettings.autoCheckUpdates.collectAsStateWithLifecycle()
+    val availableUpdate by AppUpdateChecker.availableUpdate.collectAsStateWithLifecycle()
     var showPerformanceWarning by remember { mutableStateOf(false) }
     var showPerformanceConfirmation by remember { mutableStateOf(false) }
     val backupScope = rememberCoroutineScope()
@@ -569,6 +572,43 @@ fun SettingsScreen(
             // when their rows answer here instead (below).
             if (!searching) {
                 SettingsCategoryList(onOpen = onOpenSection)
+            }
+
+            SearchableSettingsGroup(search, header = stringResource(R.string.software_update)) {
+                val updateTitle = stringResource(R.string.software_update)
+                row(updateTitle, "update", "version", "github", "release", "changelog", "apk") {
+                    val found = availableUpdate
+                    SettingsRow(
+                        icon = EquinoxUiIcons.Cached,
+                        title = updateTitle,
+                        badge = stringResource(R.string.update_available_badge).takeIf { found != null },
+                        subtitle = if (found != null) {
+                            stringResource(R.string.update_available_subtitle, "v${found.version}")
+                        } else {
+                            stringResource(R.string.update_check_subtitle)
+                        },
+                        value = if (found != null) "v${found.version}" else "v$version",
+                        onClick = {
+                            AppUpdateChecker.checkInBackground(
+                                context = context,
+                                force = true,
+                                openDialogOnResult = true,
+                            )
+                        },
+                    )
+                }
+                val autoCheckTitle = stringResource(R.string.update_auto_check)
+                row(autoCheckTitle, "update", "notify", "automatic", "background", divided = false) {
+                    SettingsSubRow(
+                        title = autoCheckTitle,
+                        subtitle = stringResource(R.string.update_auto_check_subtitle),
+                        checked = autoCheckUpdates,
+                        onCheckedChange = { enabled ->
+                            AppSettings.setAutoCheckUpdates(enabled)
+                            AppUpdateChecker.syncSchedule(context, enabled)
+                        },
+                    )
+                }
             }
         }
 

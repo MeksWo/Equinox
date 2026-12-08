@@ -192,7 +192,9 @@ import com.personal.equinox.playback.AudioCache
 import com.personal.equinox.playback.LinkRequest
 import com.personal.equinox.playback.MusicLink
 import com.personal.equinox.playback.OriginalVersion
+import com.personal.equinox.data.AppUpdateChecker
 import com.personal.equinox.playback.PlayerDeepLink
+import com.personal.equinox.ui.components.AppUpdateDialog
 import com.personal.equinox.playback.QueueBuilder
 import com.personal.equinox.playback.QueueCoordinator
 import com.personal.equinox.playback.QueueCoordinator.asQueueEntry
@@ -497,6 +499,7 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         PlayerDeepLink.consume(intent)
         MusicLink.consume(intent)
+        AppUpdateChecker.consumeIntent(intent)
     }
 }
 
@@ -606,6 +609,20 @@ private fun EquinoxApp(
         if (openPlayerRequested) {
             showNowPlaying = true
             PlayerDeepLink.handled()
+        }
+    }
+    val updateState by AppUpdateChecker.state.collectAsStateWithLifecycle()
+    val updateDialogVisible by AppUpdateChecker.dialogVisible.collectAsStateWithLifecycle()
+    val openUpdateRequested by AppUpdateChecker.pendingOpenFromNotification.collectAsStateWithLifecycle()
+    LaunchedEffect(openUpdateRequested) {
+        if (openUpdateRequested) {
+            AppUpdateChecker.handleNotificationTap(context)
+        }
+    }
+    LaunchedEffect(Unit) {
+        delay(3_500L)
+        if (AppSettings.autoCheckUpdates.value) {
+            AppUpdateChecker.checkInBackground(context, force = false)
         }
     }
     /**
@@ -4588,6 +4605,13 @@ private fun EquinoxApp(
                     )
                 }
             }
+        }
+
+        if (updateDialogVisible) {
+            AppUpdateDialog(
+                state = updateState,
+                onDismiss = AppUpdateChecker::dismissDialog,
+            )
         }
 
         // ---- Track menu ----
