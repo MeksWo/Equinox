@@ -1,0 +1,5 @@
+{
+    global:
+        Java_com_personal_equinox_playback_audio_bitperfect_*;
+    local: *;
+};
