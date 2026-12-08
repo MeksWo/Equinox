@@ -34,7 +34,7 @@
     <string name="search_source_addons">Addons</string>
     <string name="search_addons_none">No addons are enabled. Add one in Settings → Sources.</string>
     <string name="addon_blocked_title">Can\'t play this song</string>
-    <string name="addon_blocked_quality">Audio quality on %1$s is set to %2$s. Songs from %3$s only play at Lossless — change it in Settings → Audio quality to play this one.</string>
+    <string name="addon_blocked_quality">Audio quality on %1$s is set to %2$s. Songs from %3$s only play at Lossless. Change it in Settings → Audio quality to play this one.</string>
     <string name="download_addon_left_out_title">Downloading without %1$s</string>
     <string name="download_addon_not_allowed">%1$s doesn\'t allow downloads, so your songs are being saved from your other sources instead.</string>
     <string name="download_addon_needs_lossless_output">%1$s only serves music while wired, USB or LDAC-class headphones are connected. Downloads skip it until one is, so your songs are being saved from your other sources instead.</string>
@@ -178,7 +178,7 @@
     <string name="log_copied">Log copied · %1$d lines</string>
     <string name="sign_in_youtube_music">Sign in to YouTube Music</string>
     <string name="choose_a_channel">Choose a channel</string>
-    <string name="channel_session_unavailable">No session on this page yet — open YouTube Music first</string>
+    <string name="channel_session_unavailable">No session on this page yet; open YouTube Music first</string>
     <string name="channel_switch_instructions">Switch with the avatar, then tap Use this channel</string>
     <string name="use_this_channel">Use this channel</string>
     <string name="sign_in_discord">Sign in to Discord</string>
@@ -220,7 +220,7 @@
     <string name="dolby_atmos_unavailable">This device can\'t play Atmos, so these songs play in their usual version</string>
     <string name="spatial_audio">Spatial audio</string>
     <string name="spatial_audio_subtitle">Widens stereo tracks for a more immersive feel</string>
-    <string name="spatial_audio_atmos_subtitle">Paused for this track — Dolby Atmos is already spatial</string>
+    <string name="spatial_audio_atmos_subtitle">Paused for this track; Dolby Atmos is already spatial</string>
     <string name="animated_cover_cellular">Play animated cover over cellular</string>
     <string name="replay">Orbit</string>
     <string name="replay_subtitle">Your top songs, artists, albums and genres</string>
@@ -601,13 +601,13 @@
     <string name="listening_history">Listening history</string>
     <string name="lyrics_sources_order">Sources are tried in this order. Drag to reorder them. The first source with lyrics wins unless syllable lyrics are prioritized.</string>
     <string name="paxsenix_api_key">PaxSenix API key</string>
-    <string name="paxsenix_api_key_configured">PaxSenix API key — configured</string>
-    <string name="paxsenix_api_key_missing">PaxSenix API key — optional, not configured</string>
+    <string name="paxsenix_api_key_configured">PaxSenix API key: configured</string>
+    <string name="paxsenix_api_key_missing">PaxSenix API key: optional, not configured</string>
     <string name="max_delay">Maximum delay</string>
     <string name="max_delay_subtitle">Maximum scrobble delay in seconds</string>
     <string name="min_song_duration">Minimum song duration</string>
     <string name="min_song_duration_subtitle">Shorter songs will not scrobble</string>
-    <string name="addon_url_description">Paste the addon’s URL — either its root or its manifest.json. Equinox reads what it can search and stream, then asks it for tracks over plain HTTP.</string>
+    <string name="addon_url_description">Paste the addon’s URL, either its root or its manifest.json. Equinox reads what it can search and stream, then asks it for tracks over plain HTTP.</string>
     <string name="monthly_listeners">%1$s monthly listeners</string>
     <string name="name">Name</string>
     <string name="no_playlists_yet">No playlists yet. Use the row above to create one.</string>
@@ -809,7 +809,7 @@
     <string name="webdav_subtitle">Music on your server</string>
     <string name="webdav_not_configured">Connect a server under Sources</string>
     <string name="webdav_empty">No audio files found on the WebDAV server. Check the URL in Settings.</string>
-    <string name="webdav_description">Point Equinox at a WebDAV music folder — your Nextcloud Music directory or any server speaking WebDAV.</string>
+    <string name="webdav_description">Point Equinox at a WebDAV music folder, such as your Nextcloud Music directory or any server speaking WebDAV.</string>
     <string name="webdav_server_url">Server URL</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Disconnect</string>
@@ -826,7 +826,7 @@
     <string name="smb_subtitle">Music on a file share</string>
     <string name="smb_not_configured">Connect a share under Sources</string>
     <string name="smb_empty">No audio files found on the SMB share. Check the server in Sources.</string>
-    <string name="smb_description">Point Equinox at a shared music folder — a NAS or Windows share speaking SMB.</string>
+    <string name="smb_description">Point Equinox at a shared music folder, such as a NAS or Windows share speaking SMB.</string>
     <string name="smb_server_hint">nas.local or 192.168.1.10:4445</string>
     <string name="smb_share_hint">Share name, e.g. Music</string>
     <string name="smb_folder_hint">Folder inside the share, e.g. media/music (optional)</string>
@@ -978,7 +978,7 @@
 
     <string name="blur_unfocused_lyrics_subtitle">Keeps the spotlight on the current line</string>
 
-    <string name="advanced_options">Advanced &amp; experimental options</string>
+    <string name="advanced_options">Advanced</string>
 
     <string name="lyrics_debug_logs">Lyrics debug logs</string>
 
@@ -1075,7 +1075,7 @@
     <string name="source_downloads_off">Streaming only</string>
     <string name="lossless_output_permission">Check Bluetooth codec</string>
     <string name="lossless_output_permission_denied">Nearby devices permission is off</string>
-    <string name="lossless_output_permission_denied_detail">Tap to open Settings and allow Nearby devices — without it we can’t read your Bluetooth codec</string>
+    <string name="lossless_output_permission_denied_detail">Tap to open Settings and allow Nearby devices; without it we can’t read your Bluetooth codec</string>
     <string name="lossless_output_permission_detail">Allow Nearby devices so LDAC, LHDC or Samsung UHQ headphones can unlock lossless-only addons</string>
     <string name="cached_songs">Cached songs</string>
     <string name="cached_songs_subtitle">Songs from YouTube and JioSaavn in the song cache</string>

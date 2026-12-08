@@ -65,10 +65,10 @@ Grab the latest signed APK from **[GitHub Releases](https://github.com/MeksWo/Eq
 
 | Variant | Target Devices | Direct Download |
 | :--- | :--- | :--- |
-| **`arm64-v8a`** *(Recommended)* | Most modern 64-bit Android phones | [Download `arm64-v8a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.0-arm64-v8a.apk) |
-| **`armeabi-v7a`** | Older 32-bit ARM Android phones | [Download `armeabi-v7a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.0-armeabi-v7a.apk) |
-| **`x86_64`** | Android emulators & x86_64 tablets | [Download `x86_64`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.0-x86_64.apk) |
-| **`universal`** | All Android ABIs in one package | [Download `universal`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.0-universal.apk) |
+| **`arm64-v8a`** *(Recommended)* | Most modern 64-bit Android phones | [Download `arm64-v8a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.1-arm64-v8a.apk) |
+| **`armeabi-v7a`** | Older 32-bit ARM Android phones | [Download `armeabi-v7a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.1-armeabi-v7a.apk) |
+| **`x86_64`** | Android emulators & x86_64 tablets | [Download `x86_64`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.1-x86_64.apk) |
+| **`universal`** | All Android ABIs in one package | [Download `universal`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.1-universal.apk) |
 
 > All official releases are signed with the `CN=Equinox` 4096-bit RSA certificate so future updates install directly over existing data.
 

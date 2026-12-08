@@ -64,8 +64,8 @@
     <string name="recent_searches">Pencarian terbaru</string>
     <string name="clear">Hapus</string>
     <string name="search_hint">Cari lagu, artis, atau lirik</string>
-    <string name="recent_search_edit">Edit â€œ%1$sâ€</string>
-    <string name="recent_search_remove">Hapus â€œ%1$sâ€ dari pencarian terbaru</string>
+    <string name="recent_search_edit">Edit “%1$s”</string>
+    <string name="recent_search_remove">Hapus “%1$s” dari pencarian terbaru</string>
     <string name="storage_required_save">Akses penyimpanan diperlukan untuk menyimpan lagu</string>
     <string name="storage_required_read">Izin penyimpanan diperlukan untuk membaca file audio lokal</string>
     <string name="sharing_coming_soon">Fitur berbagi akan segera hadir</string>
@@ -81,7 +81,7 @@
     <string name="add_module_source">Tambahkan sumber modul</string>
     <string name="remove_source">Hapus sumber ini</string>
     <string name="test">Uji</string>
-    <string name="testing">Mengujiâ€¦</string>
+    <string name="testing">Menguji…</string>
     <string name="connected">Terhubung</string>
     <string name="account_integrations">Akun &amp; integrasi</string>
     <string name="account_scrobbling">Akun &amp; scrobbling</string>
@@ -135,10 +135,10 @@
     <string name="queue">Antrean</string>
     <string name="source_setup_required">Ketuk untuk menyelesaikan pengaturan</string>
     <string name="source_unreachable">Tidak dapat dijangkau sekarang · %1$s</string>
-    <string name="checking">Memeriksaâ€¦</string>
+    <string name="checking">Memeriksa…</string>
     <string name="failed">Gagal</string>
-    <string name="widget_square_label">Sedang diputar 2Ã—2</string>
-    <string name="widget_wide_label">Sedang diputar 4Ã—2</string>
+    <string name="widget_square_label">Sedang diputar 2×2</string>
+    <string name="widget_wide_label">Sedang diputar 4×2</string>
     <string name="widget_square_description">Sampul album dengan kontrol pemutaran, berbentuk persegi.</string>
     <string name="widget_wide_description">Sampul album dengan judul lagu dan kontrol pemutaran, selebar layar.</string>
     <string name="widget_play">Putar</string>
@@ -149,14 +149,14 @@
     <string name="widget_nothing_played">Belum ada yang diputar</string>
     <string name="widget_preview_title">Judul lagu</string>
     <string name="widget_preview_artist">Artis</string>
-    <string name="widget_pill_label">Sedang diputar 4Ã—1</string>
+    <string name="widget_pill_label">Sedang diputar 4×1</string>
     <string name="widget_pill_description">Lagu dengan Suka, Acak, dan kontrol pemutaran dalam satu baris.</string>
     <string name="widget_preview_pill">Judul lagu - Artis</string>
     <string name="download_quality">Kualitas unduhan</string>
     <string name="download_wifi_only">Unduh hanya lewat Wi-Fi</string>
     <string name="spatial_audio">Audio spasial</string>
     <string name="spatial_audio_subtitle">Melebarkan trek stereo untuk pengalaman yang lebih imersif</string>
-    <string name="spatial_audio_atmos_subtitle">Dijeda untuk lagu ini â€” Dolby Atmos sudah spasial</string>
+    <string name="spatial_audio_atmos_subtitle">Dijeda untuk lagu ini, Dolby Atmos sudah spasial</string>
     <string name="animated_cover_cellular">Putar sampul animasi lewat data seluler</string>
     <string name="replay">Orbit</string>
     <string name="replay_subtitle">Lagu, artis, album, dan genre teratas Anda</string>
@@ -248,7 +248,7 @@
     <string name="hide_volume_bar">Sembunyikan bilah volume</string>
     <string name="hide_volume_bar_subtitle">Menghapus penggeser volume dari pemutar utama</string>
     <string name="hide_song_status">Sembunyikan status lagu</string>
-    <string name="hide_song_status_subtitle">Menyembunyikan teks â€œDiputar dariâ€ atau â€œDiputar olehâ€ di pemutar utama</string>
+    <string name="hide_song_status_subtitle">Menyembunyikan teks “Diputar dari” atau “Diputar oleh” di pemutar utama</string>
     <string name="off">Nonaktif</string>
     <string name="low">Rendah</string>
     <string name="medium">Sedang</string>
@@ -297,9 +297,9 @@
     <string name="translate_lyrics">Terjemahkan lirik</string>
     <string name="romanize_lyrics">Romanisasi lirik</string>
     <string name="show_original_lyrics">Tampilkan lirik asli</string>
-    <string name="translating_lyrics_to">Menerjemahkan ke %1$sâ€¦</string>
+    <string name="translating_lyrics_to">Menerjemahkan ke %1$s…</string>
     <string name="lyrics_translated_to">Diterjemahkan ke %1$s</string>
-    <string name="romanizing_lyrics">Meromanisasi lirikâ€¦</string>
+    <string name="romanizing_lyrics">Meromanisasi lirik…</string>
     <string name="lyrics_romanized">Pelafalan romanisasi</string>
     <string name="lyrics_already_romanized">Lirik ini sudah memakai huruf Latin</string>
     <string name="lyrics_romanization_unavailable">Romanisasi tidak tersedia untuk lirik ini</string>
@@ -348,7 +348,7 @@
     <string name="lyrics_provider_current">Penyedia saat ini</string>
     <string name="lyrics_provider_found">Lirik ditemukan · Ketuk untuk memakai</string>
     <string name="lyrics_provider_not_found">Lirik tidak ditemukan</string>
-    <string name="lyrics_provider_fetching">Mengambil lirikâ€¦</string>
+    <string name="lyrics_provider_fetching">Mengambil lirik…</string>
     <string name="lyrics_provider_not_fetched">Ketuk untuk mengambil</string>
     <string name="no_lyrics_found">Lirik tidak ditemukan</string>
     <string name="lyrics_saved_with_download">Lirik disimpan bersama unduhan ini</string>
@@ -368,7 +368,7 @@
     <string name="mono">Mono</string>
     <string name="stereo">Stereo</string>
     <string name="channel_count">%1$d kanal</string>
-    <string name="downgraded_from">â†“ dari %1$s</string>
+    <string name="downgraded_from">↓ dari %1$s</string>
     <string name="history">Riwayat</string>
     <string name="sources">Sumber</string>
     <string name="wifi">Wi-Fi</string>
@@ -414,7 +414,7 @@
     <string name="who_can_see_it">Siapa yang dapat melihatnya</string>
     <string name="about_artist">Tentang artis</string>
     <string name="about_album">Tentang album</string>
-    <string name="nothing_matches">Tidak ada yang cocok dengan â€œ%1$sâ€</string>
+    <string name="nothing_matches">Tidak ada yang cocok dengan “%1$s”</string>
     <string name="close_search">Tutup pencarian</string>
     <string name="less">Lebih sedikit</string>
     <string name="song_count_with_minutes">%1$s, %2$d menit</string>
@@ -494,7 +494,7 @@
     <string name="sharing_listens">Membagikan yang Anda dengarkan</string>
     <string name="show_what_playing">Tampilkan apa yang sedang saya putar</string>
     <string name="signed_in_as">Masuk sebagai %1$s</string>
-    <string name="signing_in">Sedang masukâ€¦</string>
+    <string name="signing_in">Sedang masuk…</string>
     <string name="sleep_timer">Timer tidur</string>
     <string name="sources_no_lossless">Tidak ada sumber aktif yang dapat menyediakan audio lossless. Tambahkan modul kustom untuk memutar file lossless yang tersedia tanpa transcoding.</string>
     <string name="sources_order_footer">Jika suatu sumber tidak memiliki trek atau tidak dapat dijangkau, Equinox mencoba sumber berikutnya. Sumber di atas YouTube dapat menggantikan rekamannya saat menghasilkan versi yang lebih baik.</string>
@@ -622,13 +622,13 @@
     <string name="webdav_subtitle">Musik di server kamu</string>
     <string name="webdav_not_configured">Hubungkan server di Sumber</string>
     <string name="webdav_empty">Tidak ada file audio di server WebDAV. Periksa URL di Setelan.</string>
-    <string name="webdav_description">Arahkan Equinox ke folder musik WebDAV â€” direktori Musik Nextcloud kamu atau server apa pun yang mendukung WebDAV.</string>
+    <string name="webdav_description">Arahkan Equinox ke folder musik WebDAV, seperti direktori Musik Nextcloud kamu atau server apa pun yang mendukung WebDAV.</string>
     <string name="webdav_server_url">URL server</string>
     <string name="webdav_server_url_hint">https://cloud.example.com/remote.php/dav/files/user/Music</string>
     <string name="webdav_disconnect">Putuskan</string>
     <string name="webdav_test_failed">Tidak bisa dijangkau: %1$s</string>
     <string name="upload_to_webdav">Unggah ke WebDAV</string>
-    <string name="webdav_conflict_title">â€œ%1$sâ€ sudah ada di server</string>
+    <string name="webdav_conflict_title">“%1$s” sudah ada di server</string>
     <string name="webdav_conflict_message">Timpa, atau simpan kedua salinan?</string>
     <string name="webdav_overwrite">Timpa</string>
     <string name="webdav_keep_both">Simpan keduanya</string>
@@ -639,7 +639,7 @@
     <string name="smb_subtitle">Musik di folder berbagi</string>
     <string name="smb_not_configured">Hubungkan folder berbagi di Sumber</string>
     <string name="smb_empty">Tidak ada file audio di folder berbagi SMB. Periksa server di Sumber.</string>
-    <string name="smb_description">Arahkan Equinox ke folder musik bersama â€” NAS atau folder berbagi Windows lewat SMB.</string>
+    <string name="smb_description">Arahkan Equinox ke folder musik bersama, seperti NAS atau folder berbagi Windows lewat SMB.</string>
     <string name="smb_server_hint">nas.local atau 192.168.1.10:4445</string>
     <string name="smb_share_hint">Nama share, mis. Music</string>
     <string name="smb_folder_hint">Folder (opsional)</string>
@@ -654,13 +654,13 @@
     <string name="downloading">Mengunduh</string>
     <string name="delete_playlist">Hapus playlist</string>
     <string name="delete_download">Hapus unduhan</string>
-    <string name="delete_playlist_confirmation">Hapus â€œ%1$sâ€? Ketuk lagi untuk konfirmasi.</string>
-    <string name="delete_download_confirmation">Hapus â€œ%1$sâ€ dari perangkat ini? Ketuk lagi untuk konfirmasi.</string>
+    <string name="delete_playlist_confirmation">Hapus “%1$s”? Ketuk lagi untuk konfirmasi.</string>
+    <string name="delete_download_confirmation">Hapus “%1$s” dari perangkat ini? Ketuk lagi untuk konfirmasi.</string>
     <string name="running">Berjalan</string>
     <string name="automix_analysis_status">Automix · lagu ini: %1$s · berikutnya: %2$s</string>
     <string name="analysis_complete">dianalisis</string>
-    <string name="analysis_refining">dianalisis, menyempurnakanâ€¦</string>
-    <string name="analysis_in_progress">menganalisisâ€¦</string>
+    <string name="analysis_refining">dianalisis, menyempurnakan…</string>
+    <string name="analysis_in_progress">menganalisis…</string>
     <string name="waiting">menunggu</string>
     <string name="version_alignment_status">%1$s · %2$s</string>
     <string name="version_cut_not_fetched">belum diambil</string>
@@ -742,7 +742,7 @@
 
     <string name="add_addon_detail">Arahkan Equinox ke server addon yang Anda miliki atau bagikan tautan</string>
 
-    <string name="addon_url_description">Tempel URL addon â€” direktori utama atau manifest.json.</string>
+    <string name="addon_url_description">Tempel URL addon, direktori utama atau manifest.json.</string>
 
     <string name="advanced_options">Opsi lanjutan</string>
 
@@ -777,7 +777,7 @@
 
     <string name="card_views_format">%1$s tayangan</string>
 
-    <string name="channel_session_unavailable">Belum ada sesi di sini â€” buka YouTube Music terlebih dahulu</string>
+    <string name="channel_session_unavailable">Belum ada sesi di sini, buka YouTube Music terlebih dahulu</string>
 
     <string name="channel_switch_instructions">Beralih dengan avatar, lalu ketuk Gunakan channel ini</string>
 
@@ -788,7 +788,7 @@
     <string name="convert_to_audio">Konversi ke audio</string>
     <string name="convert_to_video">Ubah ke video</string>
 
-    <string name="converting_to_audio">Mengonversi ke audioâ€¦</string>
+    <string name="converting_to_audio">Mengonversi ke audio…</string>
 
     <string name="current_account">Akun saat ini</string>
 
@@ -838,7 +838,7 @@
     <string name="pipeline_loudness_gain">Gain</string>
     <string name="pipeline_loudness_measured">Terukur</string>
     <string name="pipeline_bit_exact">Bit-exact</string>
-    <string name="loudness_measuring">Mengukurâ€¦</string>
+    <string name="loudness_measuring">Mengukur…</string>
     <string name="loudness_gain_db">%1$s dB</string>
     <string name="loudness_lufs">%1$s LUFS</string>
 
@@ -1013,7 +1013,7 @@
 
     <string name="settings_search_hint">Cari pengaturan</string>
 
-    <string name="settings_search_empty">No settings match â€œ%1$sâ€</string>
+    <string name="settings_search_empty">Tidak ada pengaturan yang cocok dengan “%1$s”</string>
 
     <string name="prefer_music_only">Utamakan versi audio saja</string>
 
@@ -1176,9 +1176,9 @@
     <string name="song_already_in_playlist">Sudah ada di playlist</string>
     <string name="paxsenix_api_key">PaxSenix API key</string>
 
-    <string name="paxsenix_api_key_configured">PaxSenix API key â€” configured</string>
+    <string name="paxsenix_api_key_configured">Kunci API PaxSenix: terkonfigurasi</string>
 
-    <string name="paxsenix_api_key_missing">PaxSenix API key â€” optional, not configured</string>
+    <string name="paxsenix_api_key_missing">Kunci API PaxSenix: opsional, belum diatur</string>
 
     <string name="open_lyrics">Lirik</string>
 
@@ -1192,7 +1192,7 @@
 
     <string name="hdmi_output">HDMI</string>
 
-    <string name="personal_phone">%1$sâ€™s Phone</string>
+    <string name="personal_phone">Ponsel %1$s</string>
 
     <string name="this_phone">Ponsel ini</string>
 

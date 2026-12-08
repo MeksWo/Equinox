@@ -3,6 +3,13 @@
 All notable changes, bug fixes, and feature additions to Equinox are documented here.
 Every release increments `equinoxVersionCode` and `equinoxVersionName` in `build.gradle.kts`, updates this changelog, and publishes signed APKs to GitHub Releases.
 
+## [v1.0.1] - 2026-12-08
+### Localization, UI & Release Polish
+- **Indonesian Localization Encoding Fix**: Repaired 30 double-encoded CP1252 UTF-8 mojibake strings across both `values-id` and `values-in` (60 lines total: smart quotes, ellipses, `×` widget size labels, `↓` downgrade indicators, and punctuation), and localized 4 remaining English fallback strings (`settings_search_empty`, `paxsenix_api_key_configured`, `paxsenix_api_key_missing`, `personal_phone`).
+- **Settings Row Polish**: Shortened `advanced_options` from `Advanced & experimental options` to `Advanced` in English (`values/strings.xml`) so the label no longer truncates with an ellipsis on 1080p screens.
+- **Copy Consistency**: Replaced em dashes across English and Indonesian UI strings (`values`, `values-id`, `values-in`) with clean colons, commas, semicolons, and periods.
+- **GitHub Visuals & Download Links**: Updated `README.md` direct APK links to `v1.0.1` and refreshed `docs/images/banner.png` to show a timeless `Open Source` chip while the live release badge displays the latest tag automatically.
+
 ## [v1.0.0] - 2026-12-08
 ### Initial Public Release
 - **Equinox Visual Identity (`DESIGN.md`)**:

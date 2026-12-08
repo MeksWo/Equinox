@@ -36,8 +36,8 @@ buildscript {
  * Shared version metadata for :app and :tv. Keep no "v" prefix in versionName;
  * the "v" belongs only on release tags and APK filenames.
  */
-extra["equinoxVersionCode"] = 1
-extra["equinoxVersionName"] = "1.0.0"
+extra["equinoxVersionCode"] = 2
+extra["equinoxVersionName"] = "1.0.1"
 
 /*
  * Bump this by hand before cutting each sideloaded test build ("beta2",
