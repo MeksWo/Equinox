@@ -55,7 +55,7 @@ class ModuleSource(
             val modules = manager.fetchIndex(config.baseUrl).getOrThrow()
             when {
                 modules.isEmpty() -> SourceHealth.Rejected(
-                    "The index answered but listed no modules — check the URL"
+                    "The index answered but listed no modules; check the URL"
                 )
                 else -> SourceHealth.Ok("${modules.size} module${if (modules.size == 1) "" else "s"}")
             }

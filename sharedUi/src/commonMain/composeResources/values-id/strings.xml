@@ -36,7 +36,7 @@
     <string name="instrumental">Instrumental</string>
     <string name="like">Suka</string>
     <string name="listen_together">Dengar bersama</string>
-    <string name="listen_together_away">Sedang menjauh — tempatnya ditahan</string>
+    <string name="listen_together_away">Sedang menjauh, tempatnya ditahan</string>
     <string name="listen_together_host">Tuan rumah</string>
     <string name="listen_together_in_party">Dalam pesta · %1$s</string>
     <string name="listen_together_jam">Sesi %1$s</string>

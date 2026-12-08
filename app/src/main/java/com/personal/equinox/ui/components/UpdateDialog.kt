@@ -257,13 +257,9 @@ private fun UpdateAvailableBody(
     onSkip: () -> Unit,
     onLater: () -> Unit,
 ) {
-    val sizeText = if (info.apkSizeBytes > 0L) {
-        String.format(Locale.US, "%.1f MB", info.apkSizeBytes / (1024f * 1024f))
-    } else {
-        null
-    }
+    val sizeText = AppUpdateChecker.formatApkSize(info.apkSizeBytes)
     val packageMeta = listOfNotNull(info.apkName, sizeText).joinToString(" · ")
-    val cleanedNotes = remember(info.releaseNotes) { formatReleaseNotes(info.releaseNotes) }
+    val cleanedNotes = remember(info.releaseNotes) { AppUpdateChecker.formatReleaseNotesForDialog(info.releaseNotes) }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         UpdateDialogHeader(
@@ -437,14 +433,3 @@ private fun formatTransferProgress(downloaded: Long, total: Long): String {
         String.format(Locale.US, "%.1f MB", downMb)
     }
 }
-
-private fun formatReleaseNotes(raw: String): String = raw
-    .lineSequence()
-    .map { line ->
-        line.trim()
-            .replace(Regex("^#{1,6}\\s*"), "")
-            .replace("**", "")
-            .replace("`", "")
-    }
-    .filter { it.isNotEmpty() }
-    .joinToString("\n")

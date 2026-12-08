@@ -46,12 +46,18 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 data class ReleaseAsset(
     val name: String,
     val downloadUrl: String,
     val sizeBytes: Long,
+)
+
+data class UpdateNotificationText(
+    val collapsed: String,
+    val expanded: String,
 )
 
 data class AppUpdateInfo(
@@ -254,11 +260,16 @@ object AppUpdateChecker {
                 parseReleaseJson(it, BuildConfig.VERSION_NAME, Build.SUPPORTED_ABIS.toList())
             }
             _availableUpdate.value = cachedInfo
-            if (cachedInfo != null && showDialogIfAvailable && cachedInfo.version != AppSettings.skippedUpdateVersion.value) {
-                if (_state.value !is UpdateState.Downloading && _state.value !is UpdateState.ReadyToInstall) {
-                    _state.value = UpdateState.Available(cachedInfo)
+            if (cachedInfo != null && cachedInfo.version != AppSettings.skippedUpdateVersion.value) {
+                if (showDialogIfAvailable) {
+                    if (_state.value !is UpdateState.Downloading && _state.value !is UpdateState.ReadyToInstall) {
+                        _state.value = UpdateState.Available(cachedInfo)
+                    }
+                    _dialogVisible.value = true
                 }
-                _dialogVisible.value = true
+                if (postNotification) {
+                    maybeNotifyOnce(appContext, prefs, cachedInfo)
+                }
             }
             return@withContext cachedInfo
         }
@@ -338,11 +349,7 @@ object AppUpdateChecker {
         }
 
         if (postNotification && info.version != skipped) {
-            val lastNotified = prefs.getString(KEY_LAST_NOTIFIED, null)
-            if (lastNotified != info.version) {
-                postUpdateNotification(appContext, info)
-                prefs.edit().putString(KEY_LAST_NOTIFIED, info.version).apply()
-            }
+            maybeNotifyOnce(appContext, prefs, info)
         }
 
         info
@@ -544,13 +551,26 @@ object AppUpdateChecker {
         return archiveCode >= BuildConfig.VERSION_CODE.toLong()
     }
 
-    private fun postUpdateNotification(context: Context, info: AppUpdateInfo) {
+    private fun maybeNotifyOnce(
+        context: Context,
+        prefs: android.content.SharedPreferences,
+        info: AppUpdateInfo,
+    ) {
+        val lastNotified = prefs.getString(KEY_LAST_NOTIFIED, null)
+        if (lastNotified == info.version) return
+        if (postUpdateNotification(context, info)) {
+            prefs.edit().putString(KEY_LAST_NOTIFIED, info.version).apply()
+        }
+    }
+
+    private fun postUpdateNotification(context: Context, info: AppUpdateInfo): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
-            return
+            return false
         }
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return false
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
@@ -558,7 +578,7 @@ object AppUpdateChecker {
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
         )
-        val openIntent = (context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent()).apply {
+        val openIntent = launchIntent.apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(EXTRA_OPEN_UPDATE, true)
         }
@@ -568,17 +588,209 @@ object AppUpdateChecker {
             openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val title = "Equinox v${info.version}"
+        val sizeText = formatApkSize(info.apkSizeBytes)
+        val subText = listOfNotNull(context.getString(R.string.software_update), sizeText).joinToString(" · ")
+        val fallback = context.getString(R.string.update_ready_body, "v${info.version}")
+        val summary = buildNotificationSummary(info.releaseNotes, fallback)
+
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_logo)
-            .setContentTitle(context.getString(R.string.software_update))
-            .setContentText(context.getString(R.string.update_ready_body, "v${info.version}"))
+            .setContentTitle(title)
+            .setSubText(subText)
+            .setContentText(summary.collapsed)
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .setBigContentTitle(title)
+                    .bigText(summary.expanded)
+                    .setSummaryText(subText),
+            )
+            .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
-            .build()
-        runCatching { manager.notify(NOTIFICATION_ID, notification) }
+
+        return runCatching {
+            manager.notify(NOTIFICATION_ID, builder.build())
+            true
+        }.getOrDefault(false)
     }
 
     // ---- Pure testable logic ------------------------------------------------
+
+    private val headingPattern = Regex("^#{1,6}\\s*(.+)$")
+    private val bulletPattern = Regex("^(?:[-*•]|\\d+[.)])\\s+(.+)$")
+    private val hrPattern = Regex("^[-*_]{3,}$")
+    private val mdLinkPattern = Regex("\\[([^\\]]+)]\\([^)]+\\)")
+    private val mdBoldPattern = Regex("\\*\\*(.+?)\\*\\*|__(.+?)__")
+    private val mdItalicPattern = Regex("(?<!\\w)\\*([^*\\n]+)\\*(?!\\w)")
+    private val htmlTagPattern = Regex("^<[^>]+>$")
+    private val multiSpacePattern = Regex("\\s{2,}")
+    private val skippedSectionPrefixes = listOf(
+        "upgrading",
+        "which apk",
+        "download",
+        "installation",
+        "checksum",
+        "sha256",
+        "sha-256",
+        "verification",
+    )
+
+    internal fun formatApkSize(sizeBytes: Long): String? =
+        if (sizeBytes > 0L) String.format(Locale.US, "%.1f MB", sizeBytes / (1024f * 1024f)) else null
+
+    internal fun cleanInlineMarkdown(raw: String): String = raw
+        .replace(mdLinkPattern, "$1")
+        .replace(mdBoldPattern) { m -> m.groupValues[1].ifEmpty { m.groupValues[2] } }
+        .replace(mdItalicPattern, "$1")
+        .replace("`", "")
+        .replace(multiSpacePattern, " ")
+        .trim()
+
+    private fun isSkippedHeading(cleanedHeading: String): Boolean {
+        val lower = cleanedHeading.lowercase(Locale.US)
+        return skippedSectionPrefixes.any { lower.startsWith(it) }
+    }
+
+    private fun isBoilerplateLine(cleaned: String): Boolean {
+        val lower = cleaned.lowercase(Locale.US)
+        return lower.startsWith("full changelog:") ||
+            lower.startsWith("full changelog ") ||
+            lower.startsWith("what's new in equinox") ||
+            lower.startsWith("whats new in equinox")
+    }
+
+    private fun truncateAtWord(text: String, maxChars: Int): String {
+        if (text.length <= maxChars) return text
+        if (maxChars <= 1) return "…"
+        val slice = text.substring(0, maxChars - 1)
+        val lastSpace = slice.lastIndexOf(' ')
+        val cut = if (lastSpace >= maxChars / 2) slice.substring(0, lastSpace) else slice
+        return cut.trimEnd(' ', ',', ';', ':', '-', '·') + "…"
+    }
+
+    /**
+     * Extracts clean, readable changelog highlights from GitHub Release markdown
+     * for both collapsed one-line preview and expanded `BigTextStyle` notifications.
+     */
+    internal fun buildNotificationSummary(
+        rawNotes: String,
+        fallbackText: String,
+        maxBullets: Int = 5,
+        maxExpandedChars: Int = 460,
+        maxCollapsedChars: Int = 110,
+    ): UpdateNotificationText {
+        val bullets = mutableListOf<String>()
+        val prose = mutableListOf<String>()
+        var skippingSection = false
+
+        for (rawLine in rawNotes.lineSequence()) {
+            val trimmed = rawLine.trim()
+            if (trimmed.isEmpty() || hrPattern.matches(trimmed) || htmlTagPattern.matches(trimmed)) continue
+
+            val headingMatch = headingPattern.matchEntire(trimmed)
+            if (headingMatch != null) {
+                val heading = cleanInlineMarkdown(headingMatch.groupValues[1])
+                skippingSection = isSkippedHeading(heading)
+                continue
+            }
+            if (skippingSection || trimmed.startsWith("|")) continue
+
+            val bulletMatch = bulletPattern.matchEntire(trimmed)
+            if (bulletMatch != null) {
+                val item = cleanInlineMarkdown(bulletMatch.groupValues[1])
+                if (item.isNotEmpty() && !isBoilerplateLine(item)) {
+                    bullets += item
+                }
+                continue
+            }
+
+            val cleaned = cleanInlineMarkdown(trimmed.removePrefix(">").trim())
+            if (cleaned.isNotEmpty() && !isBoilerplateLine(cleaned)) {
+                prose += cleaned
+            }
+        }
+
+        val items = bullets.ifEmpty { prose }
+        if (items.isEmpty()) {
+            return UpdateNotificationText(collapsed = fallbackText, expanded = fallbackText)
+        }
+
+        val collapsed = truncateAtWord(items.first(), maxCollapsedChars)
+        val useBulletPrefix = bullets.isNotEmpty()
+        val chosen = mutableListOf<String>()
+        var totalLen = 0
+        var truncated = false
+
+        for ((index, item) in items.withIndex()) {
+            if (index >= maxBullets) {
+                truncated = true
+                break
+            }
+            val prefix = if (useBulletPrefix) "• " else ""
+            val separatorLen = if (chosen.isEmpty()) 0 else 1
+            val remaining = maxExpandedChars - totalLen - separatorLen
+            if (remaining < 24) {
+                truncated = true
+                break
+            }
+            val formatted = prefix + truncateAtWord(item, remaining - prefix.length)
+            if (formatted.endsWith("…")) truncated = true
+            chosen += formatted
+            totalLen += separatorLen + formatted.length
+        }
+
+        val expandedBody = chosen.joinToString("\n")
+        val expanded = if (truncated && !expandedBody.endsWith("…") && items.size > chosen.size) {
+            "$expandedBody\n…"
+        } else {
+            expandedBody
+        }
+        return UpdateNotificationText(collapsed = collapsed, expanded = expanded)
+    }
+
+    /**
+     * Cleans GitHub Release markdown for the scrollable in-app update dialog,
+     * omitting redundant APK tables and raw compare URLs already handled by the UI.
+     */
+    internal fun formatReleaseNotesForDialog(rawNotes: String): String {
+        val out = mutableListOf<String>()
+        var skippingSection = false
+
+        for (rawLine in rawNotes.lineSequence()) {
+            val trimmed = rawLine.trim()
+            if (trimmed.isEmpty() || hrPattern.matches(trimmed) || htmlTagPattern.matches(trimmed)) continue
+
+            val headingMatch = headingPattern.matchEntire(trimmed)
+            if (headingMatch != null) {
+                val heading = cleanInlineMarkdown(headingMatch.groupValues[1])
+                skippingSection = isSkippedHeading(heading)
+                if (!skippingSection && heading.isNotEmpty()) {
+                    if (out.isNotEmpty()) out += ""
+                    out += heading
+                }
+                continue
+            }
+            if (skippingSection || trimmed.startsWith("|")) continue
+
+            val bulletMatch = bulletPattern.matchEntire(trimmed)
+            if (bulletMatch != null) {
+                val item = cleanInlineMarkdown(bulletMatch.groupValues[1])
+                if (item.isNotEmpty() && !item.lowercase(Locale.US).startsWith("full changelog:")) {
+                    out += "• $item"
+                }
+                continue
+            }
+
+            val cleaned = cleanInlineMarkdown(trimmed.removePrefix(">").trim())
+            if (cleaned.isNotEmpty() && !cleaned.lowercase(Locale.US).startsWith("full changelog:")) {
+                out += cleaned
+            }
+        }
+        return out.joinToString("\n").trim()
+    }
 
     internal fun isTrustedHttpsUrl(url: String): Boolean {
         val lower = url.trim().lowercase()

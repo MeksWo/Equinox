@@ -1,0 +1,65 @@
+name: Prune Old Releases
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: "Number of latest published releases to keep"
+        required: false
+        default: "5"
+        type: string
+      delete_tags:
+        description: "Also delete git tags for pruned releases"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prune-releases
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep latest 5 published releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          KEEP_COUNT: ${{ inputs.keep || '5' }}
+          DELETE_TAGS: ${{ inputs.delete_tags || 'false' }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$KEEP_COUNT" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Invalid keep count: $KEEP_COUNT" >&2
+            exit 1
+          fi
+
+          mapfile -t RELEASES < <(
+            gh api --paginate "repos/${GH_REPO}/releases?per_page=100" \
+              --jq '.[] | select(.draft == false) | [(.published_at // .created_at), (.id | tostring), .tag_name] | @tsv' \
+              | sort -r
+          )
+
+          TOTAL="${#RELEASES[@]}"
+          echo "Published releases found: ${TOTAL} (retention limit: ${KEEP_COUNT})"
+
+          if (( TOTAL <= KEEP_COUNT )); then
+            echo "Nothing to prune."
+            exit 0
+          fi
+
+          for (( i = KEEP_COUNT; i < TOTAL; i++ )); do
+            IFS=$'\t' read -r published_at release_id tag_name <<< "${RELEASES[$i]}"
+            echo "Pruning old release: ${tag_name} (id=${release_id}, published=${published_at})"
+            gh api -X DELETE "repos/${GH_REPO}/releases/${release_id}"
+            if [[ "$DELETE_TAGS" == "true" ]]; then
+              echo "Deleting tag: ${tag_name}"
+              gh api -X DELETE "repos/${GH_REPO}/git/refs/tags/${tag_name}" || true
+            fi
+          done

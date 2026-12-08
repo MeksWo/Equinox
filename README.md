@@ -65,12 +65,12 @@ Grab the latest signed APK from **[GitHub Releases](https://github.com/MeksWo/Eq
 
 | Variant | Target Devices | Direct Download |
 | :--- | :--- | :--- |
-| **`arm64-v8a`** *(Recommended)* | Most modern 64-bit Android phones | [Download `arm64-v8a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.1-arm64-v8a.apk) |
-| **`armeabi-v7a`** | Older 32-bit ARM Android phones | [Download `armeabi-v7a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.1-armeabi-v7a.apk) |
-| **`x86_64`** | Android emulators & x86_64 tablets | [Download `x86_64`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.1-x86_64.apk) |
-| **`universal`** | All Android ABIs in one package | [Download `universal`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.1-universal.apk) |
+| **`arm64-v8a`** *(Recommended)* | Most modern 64-bit Android phones | [Download `arm64-v8a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.2-arm64-v8a.apk) |
+| **`armeabi-v7a`** | Older 32-bit ARM Android phones | [Download `armeabi-v7a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.2-armeabi-v7a.apk) |
+| **`x86_64`** | Android emulators & x86_64 tablets | [Download `x86_64`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.2-x86_64.apk) |
+| **`universal`** | All Android ABIs in one package | [Download `universal`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.2-universal.apk) |
 
-> All official releases are signed with the `CN=Equinox` 4096-bit RSA certificate so future updates install directly over existing data.
+> All official releases are signed with the `CN=Equinox` 4096-bit RSA certificate so future updates install directly over existing data. GitHub Releases retains the **5 latest published releases** automatically (older release assets are pruned on publish).
 
 ---
 
@@ -78,7 +78,7 @@ Grab the latest signed APK from **[GitHub Releases](https://github.com/MeksWo/Eq
 
 Equinox includes a built-in **GitHub Releases Auto-Updater** with zero external servers or tracking:
 
-- **Automatic Notifications**: Periodically checks `MeksWo/Equinox` (`releases/latest`, cached via `ETag` to save data) on startup and in the background via `WorkManager`, posting a single notification per new version tag.
+- **Automatic Notifications**: Periodically checks `MeksWo/Equinox` (`releases/latest`, cached via `ETag` to save data) on startup and in the background via `WorkManager`, posting a single expandable `BigTextStyle` notification per new tag with changelog highlights and APK size (tapping opens the update dialog even on cold start).
 - **Manual Control**: Open **Settings -> Software Update** anytime to check manually or toggle automatic update notifications.
 - **Both Install Methods Built In**:
   1. **Download & install in app**: Automatically selects your device's ABI (`arm64-v8a`, `armeabi-v7a`, `x86_64`, or `universal`), downloads with live progress into private `cache/updates/`, verifies the Equinox APK package, and hands it to Android's installer via `FileProvider`.
