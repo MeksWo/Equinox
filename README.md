@@ -8,15 +8,15 @@
 
 <p>
   <a href="https://github.com/MeksWo/Equinox/releases/latest">
-    <img src="https://img.shields.io/github/v/release/MeksWo/Equinox?style=for-the-badge&color=14141A&labelColor=09090D&label=Release" alt="Latest Release" />
+    <img src="https://img.shields.io/github/v/release/MeksWo/Equinox?style=flat-square&color=14141A&labelColor=09090D&label=Release" alt="Latest Release" />
   </a>
   <a href="https://github.com/MeksWo/Equinox/releases">
-    <img src="https://img.shields.io/github/downloads/MeksWo/Equinox/total?style=for-the-badge&color=14141A&labelColor=09090D&label=Downloads" alt="Total Downloads" />
+    <img src="https://img.shields.io/github/downloads/MeksWo/Equinox/total?style=flat-square&color=14141A&labelColor=09090D&label=Downloads" alt="Total Downloads" />
   </a>
-  <img src="https://img.shields.io/badge/Android-8.0%2B%20%7C%20TV-14141A?style=for-the-badge&labelColor=09090D&logo=android&logoColor=FAFAFC" alt="Android 8.0+ and Android TV" />
-  <img src="https://img.shields.io/badge/Jetpack%20Compose-Kotlin%20MP-14141A?style=for-the-badge&labelColor=09090D&logo=kotlin&logoColor=FAFAFC" alt="Jetpack Compose & Kotlin Multiplatform" />
+  <img src="https://img.shields.io/badge/Android-8.0%2B%20%7C%20TV-14141A?style=flat-square&labelColor=09090D&logo=android&logoColor=FAFAFC" alt="Android 8.0+ and Android TV" />
+  <img src="https://img.shields.io/badge/Jetpack%20Compose-Kotlin%20MP-14141A?style=flat-square&labelColor=09090D&logo=kotlin&logoColor=FAFAFC" alt="Jetpack Compose & Kotlin Multiplatform" />
   <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-GPL--3.0-14141A?style=for-the-badge&labelColor=09090D" alt="GPL-3.0 License" />
+    <img src="https://img.shields.io/badge/License-GPL--3.0-14141A?style=flat-square&labelColor=09090D" alt="GPL-3.0 License" />
   </a>
 </p>
 
