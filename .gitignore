@@ -50,6 +50,9 @@ AGENTS.md
 
 # Built packages (release APKs/bundles are attached to releases, never committed)
 build_apks/
+build_desktop/
+desktop/appResources/**/*.dll
+desktop/appResources/**/*.7z
 *.apk
 *.aab
 

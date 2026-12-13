@@ -3,6 +3,15 @@
 All notable changes, bug fixes, and feature additions to Equinox are documented here.
 Every release increments `equinoxVersionCode` and `equinoxVersionName` in `build.gradle.kts`, updates this changelog, and publishes signed APKs to GitHub Releases. GitHub Releases automatically retains only the 5 newest published releases via `.github/workflows/prune-releases.yml`.
 
+## [v1.0.3] - 2026-12-13
+### Equinox Desktop for Windows (Alpha) + Unified Release
+- **New `:desktop` Module (Windows x64 Alpha)**:
+  - Standalone portable Windows distribution (`Equinox-v1.0.3-windows-x64-alpha.zip`) built with Compose Multiplatform Desktop, bundled JDK 21 runtime, custom multi-size X-Vinyl `.ico` icon, native Windows DWM dark/light title bar, System Tray controls, and global keyboard shortcuts (`Ctrl+K`, `Space`, `Escape`, `Ctrl+Left/Right/Up/Down`).
+  - **In-Process `libmpv` WASAPI Audio Engine**: JNA binding to GPL-3.0 `libmpv-2.dll` with loopback-only OkHttp/JDK 21 TLS `LocalStreamProxy` (`Range` seek + full TLS verification), **WASAPI Exclusive (bit-perfect)** toggle, live Windows audio device switching, active stream format readout (`32-bit Float / 24-bit PCM · kHz · kbps`), and real-time **7-band parametric EQ** (`lavfi` low-shelf, bells, high-shelf) matching Android's `EqualizerPreset` catalog.
+  - **Shared Equinox UI & Backend**: Reuses `:sharedUi`'s `HomeScreen`, `ExploreScreen`, `LibraryScreen`, `SearchScreen`, `ThinSlider`, and 2-column `NowPlayingScreen` (`LandscapePlayer` + live Mesh Gradient + word-synced lyrics + translation + queue), plus desktop `DetailView` (Album/Playlist/Artist/Mood), `Local Music` folder scanner (FLAC/ALAC/MP3/M4A/Opus/WAV/DSD), `History`, `Settings` (6 Equinox themes, Dark/Light/System, Space Grotesk + Inter), optional YouTube Music cookie sign-in, and built-in GitHub Release update checker.
+- **Android Release Sync**:
+  - Updated version to `v1.0.3` (`versionCode = 4`) across all 4 signed `CN=Equinox` Android APKs alongside the new Windows x64 Alpha release package.
+
 ## [v1.0.2] - 2026-12-08
 ### Rich Update Notifications, Release Retention & Reliability Fixes
 - **Rich Changelog Notifications (`BigTextStyle`)**: Status-bar update notifications now display the new version title (`Equinox vX.Y.Z`), matched APK size in the subtext, a concise lead-change preview when collapsed, and a clean multi-bullet changelog summary when expanded (skipping boilerplate APK tables and raw compare URLs).
