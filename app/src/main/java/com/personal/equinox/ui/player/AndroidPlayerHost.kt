@@ -14,6 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.personal.equinox.connect.AndroidEquiConnect
+import com.personal.equinox.connect.EquiCommand
+import com.personal.equinox.connect.EquiCommandType
 import com.personal.equinox.data.canvas.CanvasArtwork
 import com.personal.equinox.data.canvas.CanvasRepository
 import com.personal.equinox.data.lyrics.LyricLine
@@ -126,18 +129,19 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
     override fun rememberAudioOutputs(): List<AudioOutputDevice> {
         val outputs = rememberAndroidAudioOutputs()
         val cast by CastController.state.collectAsStateWithLifecycle()
-        // While a receiver is the speaker no output of this phone is the one
-        // playing, so none of them is lit; the Cast row is.
-        return if (cast.casting) outputs.map { it.copy(isActive = false) } else outputs
+        val remotePeerId by AndroidEquiConnect.activeTargetPeerId.collectAsStateWithLifecycle()
+        // While a receiver or Equi Connect peer is the active speaker, no local output is lit.
+        return if (cast.casting || remotePeerId != null) outputs.map { it.copy(isActive = false) } else outputs
     }
 
     @Composable
     override fun rememberOutputPicker(onOpen: () -> Unit): () -> Unit = rememberAndroidOutputPicker(onOpen)
 
     override fun selectAudioOutput(id: Int?) {
-        // Picking an output of this phone is picking this phone: the receiver
-        // is let go of, and the music carries on here if it was playing.
+        // Picking an output of this phone is picking this phone: the receiver or
+        // remote Equi Connect device is let go of, and the music carries on here.
         if (CastController.state.value.casting) CastController.disconnect(resumeHere = true)
+        if (AndroidEquiConnect.isRemoteControlling()) AndroidEquiConnect.switchToThisPhone()
         AudioRouting.select(id)
     }
 
@@ -179,9 +183,19 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
 
     override val castState: StateFlow<CastUi> by lazy {
         CastController.ensureStarted(app)
-        CastController.state
-            .map { CastUi(supported = it.supported, connectedName = it.connectedName, connecting = it.connecting) }
-            .stateIn(scope, SharingStarted.Eagerly, CastUi())
+        combine(
+            CastController.state,
+            AndroidEquiConnect.peers,
+            AndroidEquiConnect.activeTargetPeerId,
+            AppSettings.equiConnectEnabled,
+        ) { cast, peers, activeId, connectEnabled ->
+            val remoteName = activeId?.let { id -> peers.firstOrNull { it.deviceId == id }?.deviceName }
+            CastUi(
+                supported = cast.supported || connectEnabled || peers.isNotEmpty(),
+                connectedName = remoteName ?: cast.connectedName,
+                connecting = cast.connecting,
+            )
+        }.stateIn(scope, SharingStarted.Eagerly, CastUi(supported = true))
     }
 
     @Composable
@@ -254,8 +268,10 @@ private class CastAwareVolume(
         CastController.volume,
         CastController.state.map { it.casting },
         DacVolume.level,
-    ) { phone, receiver, casting, dac ->
+        AndroidEquiConnect.activeRemoteState,
+    ) { phone, receiver, casting, dac, remote ->
         when {
+            remote != null && AndroidEquiConnect.isRemoteControlling() -> remote.volume.coerceIn(0f, 1f)
             casting -> receiver
             // Direct USB: the music stream no longer reaches the DAC, so its
             // own hardware volume is the only one that means anything.
@@ -267,6 +283,9 @@ private class CastAwareVolume(
 
     override fun set(level: Float) {
         when {
+            AndroidEquiConnect.isRemoteControlling() -> AndroidEquiConnect.sendToActiveRemote(
+                EquiCommand(type = EquiCommandType.SET_VOLUME, volume = level.coerceIn(0f, 1f)),
+            )
             CastController.state.value.casting -> CastController.setVolume(level)
             DacVolume.level.value != null -> DacVolume.set(level)
             else -> system.set(level)

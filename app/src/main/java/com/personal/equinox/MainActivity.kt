@@ -193,9 +193,14 @@ import com.personal.equinox.playback.LinkRequest
 import com.personal.equinox.playback.MusicLink
 import com.personal.equinox.playback.OriginalVersion
 import com.personal.equinox.connect.AndroidEquiConnect
+import com.personal.equinox.connect.EquiCommand
+import com.personal.equinox.connect.EquiCommandType
+import com.personal.equinox.connect.toSong
 import com.personal.equinox.data.AppUpdateChecker
+import com.personal.equinox.playback.PlaybackPosition
 import com.personal.equinox.playback.PlayerDeepLink
 import com.personal.equinox.ui.components.AppUpdateDialog
+import com.personal.equinox.ui.components.EquiConnectBar
 import com.personal.equinox.ui.components.EquiConnectSheet
 import com.personal.equinox.playback.QueueBuilder
 import com.personal.equinox.playback.QueueCoordinator
@@ -1030,9 +1035,44 @@ private fun EquinoxApp(
     LaunchedEffect(player.song, player.isPlaying, player.queueIndex, player.queue.size, player.durationMs) {
         AndroidEquiConnect.updatePlayerState(player)
     }
-    // A resume in a party is performed on the instant the server schedules, not
-    // when it was pressed, and nothing about the player moves in between — so
-    val playPauseBusy = player.isLoading
+
+    // Spotify-style Equi Connect: seamlessly mirror & control the active remote device (e.g. Windows Desktop)
+    val equiPeers by AndroidEquiConnect.peers.collectAsStateWithLifecycle()
+    val equiActivePeerId by AndroidEquiConnect.activeTargetPeerId.collectAsStateWithLifecycle()
+    val equiRemoteState by AndroidEquiConnect.activeRemoteState.collectAsStateWithLifecycle()
+    val activeRemotePeer = remember(equiPeers, equiActivePeerId) {
+        equiActivePeerId?.let { id -> equiPeers.firstOrNull { it.deviceId == id } }
+    }
+    val isRemoteMode = activeRemotePeer != null && equiRemoteState != null
+    val remotePosition = remember { PlaybackPosition() }
+    LaunchedEffect(isRemoteMode, equiRemoteState) {
+        if (!isRemoteMode) return@LaunchedEffect
+        val snap = equiRemoteState ?: return@LaunchedEffect
+        val initial = snap.interpolatedPositionMs()
+        if (kotlin.math.abs(initial - remotePosition.positionMs) > 1_500L) {
+            remotePosition.seeks++
+        }
+        remotePosition.report(initial)
+        while (snap.isPlaying) {
+            delay(250)
+            remotePosition.report(snap.interpolatedPositionMs())
+        }
+    }
+    val effectiveSong = remember(isRemoteMode, equiRemoteState?.currentTrack, player.song) {
+        if (isRemoteMode) equiRemoteState?.currentTrack?.toSong() else player.song
+    }
+    val effectiveIsPlaying = if (isRemoteMode) equiRemoteState?.isPlaying == true else player.isPlaying
+    val effectiveDurationMs = if (isRemoteMode) (equiRemoteState?.durationMs ?: 0L) else player.durationMs
+    val effectivePosition = if (isRemoteMode) remotePosition else player.position
+    val effectiveQueue = remember(isRemoteMode, equiRemoteState?.queue, player.queue) {
+        if (isRemoteMode) equiRemoteState?.queue?.map { it.toSong() }.orEmpty() else player.queue
+    }
+    val effectiveQueueIndex = if (isRemoteMode) (equiRemoteState?.queueIndex ?: 0) else player.queueIndex
+    val effectiveRepeatMode = if (isRemoteMode) (equiRemoteState?.repeatMode ?: Player.REPEAT_MODE_OFF) else player.repeatMode
+    val effectiveHasPrevious = if (isRemoteMode) effectiveQueueIndex > 0 || effectiveDurationMs > 0L else player.hasPrevious
+    val effectiveHasNext = if (isRemoteMode) effectiveQueue.size > effectiveQueueIndex + 1 else player.hasNext
+
+    val playPauseBusy = if (isRemoteMode) false else player.isLoading
     var queueNotice by remember { mutableStateOf<QueueActionNotice?>(null) }
     var queueNoticeId by remember { mutableIntStateOf(0) }
     val showQueueNotice: (String) -> Unit = { message ->
@@ -1045,15 +1085,34 @@ private fun EquinoxApp(
         if (queueNotice?.id == shown.id) queueNotice = null
     }
     val togglePlayPause: () -> Unit = {
-        controller?.let { c ->
-            if (c.isPlaying) {
-                c.pause()
-            } else {
-                c.play()
+        if (isRemoteMode) {
+            AndroidEquiConnect.sendToActiveRemote(EquiCommand(type = EquiCommandType.PLAY_PAUSE))
+        } else {
+            controller?.let { c ->
+                if (c.isPlaying) {
+                    c.pause()
+                } else {
+                    c.play()
+                }
             }
         }
     }
+    val skipNextAction: () -> Unit = {
+        if (isRemoteMode) {
+            AndroidEquiConnect.sendToActiveRemote(EquiCommand(type = EquiCommandType.NEXT))
+        } else {
+            controller?.seekToNextMediaItem()
+        }
+    }
+    val skipPreviousAction: () -> Unit = {
+        if (isRemoteMode) {
+            AndroidEquiConnect.sendToActiveRemote(EquiCommand(type = EquiCommandType.PREVIOUS))
+        } else {
+            controller?.seekToPrevious()
+        }
+    }
     val shuffleEnabled by QueueShuffle.enabled.collectAsStateWithLifecycle()
+    val effectiveShuffleEnabled = if (isRemoteMode) equiRemoteState?.shuffleEnabled == true else shuffleEnabled
     // For the version switch's "there is no other version" notice.
     val versionContext = LocalContext.current
     // Tracks whose other cut a switch looked for and didn't find: their menu
@@ -1085,20 +1144,15 @@ private fun EquinoxApp(
     val lyricsSourceOrder by AppSettings.lyricsSourceOrder.collectAsStateWithLifecycle()
     val prioritizeSyllableSync by AppSettings.prioritizeSyllableSync.collectAsStateWithLifecycle()
     LaunchedEffect(
-        player.song?.videoId, player.durationMs, syncedLyricsEnabled, lyricsSources,
+        effectiveSong?.videoId, effectiveDurationMs, syncedLyricsEnabled, lyricsSources,
         lyricsSourceOrder, prioritizeSyllableSync,
     ) {
-        player.song?.let {
+        effectiveSong?.let {
             viewModel.loadLyrics(
                 it.videoId,
                 it.title,
                 it.artist,
-                // The player's own length, and the catalogue's where it has
-                // none yet. Paused, ExoPlayer never finishes preparing the
-                // track it was skipped to, so it reports no duration at all —
-                // and a lookup that waits for one waits for ever, which left
-                // the lyrics of a paused track loading until it was played.
-                player.durationMs.takeIf { ms -> ms > 0L } ?: it.durationMillis(),
+                effectiveDurationMs.takeIf { ms -> ms > 0L } ?: it.durationMillis(),
                 it.albumName,
                 it.localUri,
             )
@@ -1426,6 +1480,10 @@ private fun EquinoxApp(
         if (allSongs.getOrNull(allIndex)?.isUnresolvedSpotify == true) return
         val songs = allSongs.filterNot { it.isUnresolvedSpotify }
         val index = songs.indexOf(allSongs.getOrNull(allIndex)).coerceAtLeast(0)
+        if (AndroidEquiConnect.isRemoteControlling()) {
+            AndroidEquiConnect.playSongsOnActiveRemote(songs, index)
+            return
+        }
         playRequestGeneration++
         activeRadioSeed = null
         scope.launch {
@@ -1491,21 +1549,25 @@ private fun EquinoxApp(
      * where the surrounding list *is* the thing the user asked for.
      */
     val playRadio: (Song, QueueSource) -> Unit = { song, source ->
-        playRequestGeneration++
-        activeRadioSeed = null
-        scope.launch {
-            val c = controller ?: return@launch
-            val currentTimeline = player.queue.takeIf { it.size == c.mediaItemCount }
-                ?: (0 until c.mediaItemCount).map { c.getMediaItemAt(it).toSong() }
-            val currentIndex = c.currentMediaItemIndex
-            val oneOffQueue = QueueCoordinator.buildOneOffQueue(
-                currentTimeline = currentTimeline,
-                currentIndex = currentIndex,
-                tappedSong = song,
-                source = source,
-            )
-            c.playSongs(oneOffQueue, 0)
-            // Start radio in the mini-player; the user opens the full view by tapping it.
+        if (AndroidEquiConnect.isRemoteControlling()) {
+            AndroidEquiConnect.playSongsOnActiveRemote(listOf(song), 0)
+        } else {
+            playRequestGeneration++
+            activeRadioSeed = null
+            scope.launch {
+                val c = controller ?: return@launch
+                val currentTimeline = player.queue.takeIf { it.size == c.mediaItemCount }
+                    ?: (0 until c.mediaItemCount).map { c.getMediaItemAt(it).toSong() }
+                val currentIndex = c.currentMediaItemIndex
+                val oneOffQueue = QueueCoordinator.buildOneOffQueue(
+                    currentTimeline = currentTimeline,
+                    currentIndex = currentIndex,
+                    tappedSong = song,
+                    source = source,
+                )
+                c.playSongs(oneOffQueue, 0)
+                // Start radio in the mini-player; the user opens the full view by tapping it.
+            }
         }
     }
 
@@ -2272,7 +2334,7 @@ private fun EquinoxApp(
     // See [topBarContentPadding].
     val listPadding = PaddingValues(
         top = topBarContentPadding(),
-        bottom = if (player.song != null) 210.dp else 140.dp,
+        bottom = if (effectiveSong != null) 220.dp else if (equiPeers.isNotEmpty()) 175.dp else 140.dp,
     )
 
     // What colour the page currently under the bars is. The fades either end
@@ -2312,17 +2374,17 @@ private fun EquinoxApp(
     // mini player still costs nothing.
     val playerShowing = showNowPlaying
     var links by remember { mutableStateOf<Song?>(null) }
-    LaunchedEffect(player.song?.videoId, playerShowing) {
+    LaunchedEffect(effectiveSong?.videoId, playerShowing) {
         links = null
         linksLoading = false
         if (!playerShowing) return@LaunchedEffect
-        val current = player.song ?: return@LaunchedEffect
+        val current = effectiveSong ?: return@LaunchedEffect
         if (current.albumId != null && current.artistId != null) return@LaunchedEffect
         linksLoading = true
         links = YtMusicRepository.trackLinks(current.videoId).getOrNull()
         linksLoading = false
     }
-    val playerSong = player.song?.let { current ->
+    val playerSong = effectiveSong?.let { current ->
         val extra = links?.takeIf { it.videoId == current.videoId } ?: return@let current
         current.copy(
             artistId = current.artistId ?: extra.artistId,
@@ -2368,102 +2430,100 @@ private fun EquinoxApp(
             // the parameter.
             menuOpen = { songActions != null && menuFromPlayer && songMenuOrigin == null },
             onLiveCanvasChanged = { playerLiveCanvas = it },
-            isPlaying = player.isPlaying,
+            isPlaying = effectiveIsPlaying,
             isLoading = playPauseBusy,
-            position = player.position,
-            durationMs = player.durationMs,
+            position = effectivePosition,
+            durationMs = effectiveDurationMs,
             audioVersionSwitching = switchingAudioVersion,
-            qualityUpgraded = player.isQualityUpgraded,
+            qualityUpgraded = if (isRemoteMode) false else player.isQualityUpgraded,
             onPlayPause = {
                 togglePlayPause()
             },
-            onNext = { controller?.seekToNextMediaItem() },
-            onPrevious = { controller?.seekToPrevious() },
+            onNext = skipNextAction,
+            onPrevious = skipPreviousAction,
             onSeekFraction = { fraction ->
-                controller?.let { player ->
-                    // Read at the moment of the seek, not from the
-                    // polled snapshot the screen draws with: a track
-                    // change updates the current item before it updates
-                    // the duration, so a fraction dropped seconds after
-                    // a transition would otherwise be scaled by the
-                    // previous song's length.
-                    val duration = player.duration
-                    if (duration > 0) {
-                        player.seekTo(
-                            (fraction * duration).toLong()
-                                .coerceIn(0L, (duration - SEEK_END_GUARD_MS).coerceAtLeast(0L)),
-                        )
+                if (isRemoteMode) {
+                    val dur = effectiveDurationMs
+                    if (dur > 0L) {
+                        val target = (fraction * dur).toLong().coerceIn(0L, dur)
+                        remotePosition.seeks++
+                        remotePosition.report(target)
+                        AndroidEquiConnect.sendToActiveRemote(EquiCommand(type = EquiCommandType.SEEK, positionMs = target))
+                    }
+                } else {
+                    controller?.let { p ->
+                        val duration = p.duration
+                        if (duration > 0) {
+                            p.seekTo(
+                                (fraction * duration).toLong()
+                                    .coerceIn(0L, (duration - SEEK_END_GUARD_MS).coerceAtLeast(0L)),
+                            )
+                        }
                     }
                 }
             },
             onSeek = { target ->
-                controller?.let { player ->
-                    // Clamped here rather than at each caller because
-                    // not every caller can clamp. The scrubber's target
-                    // is a fraction of the duration and cannot overrun,
-                    // but a tapped lyric line seeks to a timestamp from
-                    // whichever transcription matched on title, artist
-                    // and duration — and a match against a slightly
-                    // longer master puts every line late, so a tap near
-                    // the end asks for a position past the end of this
-                    // stream. Media3 answers that by clamping to the
-                    // final millisecond, which ends the track and starts
-                    // the next one: tapping the last line of a song
-                    // skipped it.
-                    val duration = player.duration
-                    player.seekTo(
-                        if (duration > 0) {
-                            target.coerceIn(0L, (duration - SEEK_END_GUARD_MS).coerceAtLeast(0L))
-                        } else {
-                            target.coerceAtLeast(0L)
-                        },
-                    )
+                if (isRemoteMode) {
+                    val clamped = if (effectiveDurationMs > 0L) target.coerceIn(0L, effectiveDurationMs) else target.coerceAtLeast(0L)
+                    remotePosition.seeks++
+                    remotePosition.report(clamped)
+                    AndroidEquiConnect.sendToActiveRemote(EquiCommand(type = EquiCommandType.SEEK, positionMs = clamped))
+                } else {
+                    controller?.let { p ->
+                        val duration = p.duration
+                        p.seekTo(
+                            if (duration > 0) {
+                                target.coerceIn(0L, (duration - SEEK_END_GUARD_MS).coerceAtLeast(0L))
+                            } else {
+                                target.coerceAtLeast(0L)
+                            },
+                        )
+                    }
                 }
             },
-            queue = player.queue,
-            queueIndex = player.queueIndex,
-            hasPrevious = player.hasPrevious,
-            hasNext = player.hasNext,
-            repeatMode = player.repeatMode,
-            shuffleEnabled = shuffleEnabled,
+            queue = effectiveQueue,
+            queueIndex = effectiveQueueIndex,
+            hasPrevious = effectiveHasPrevious,
+            hasNext = effectiveHasNext,
+            repeatMode = effectiveRepeatMode,
+            shuffleEnabled = effectiveShuffleEnabled,
             autoplayEnabled = autoplayEnabled,
             signedIn = signedIn,
             likeStatus = likeStatusOf(song),
             onToggleLike = { toggleLikeOf(song) },
-            // The service owns both the queue and the Shuffle state. Keeping
-            // the toggle on that side prevents the UI from changing the icon
-            // before its asynchronous reorder command has actually landed.
-            onToggleShuffle = { controller?.toggleShuffle() },
+            onToggleShuffle = {
+                if (isRemoteMode) {
+                    AndroidEquiConnect.sendToActiveRemote(EquiCommand(type = EquiCommandType.TOGGLE_SHUFFLE))
+                } else {
+                    controller?.toggleShuffle()
+                }
+            },
             onCycleRepeat = {
-                controller?.let {
-                    val next = when (it.repeatMode) {
-                        Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
-                        Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
-                        else -> Player.REPEAT_MODE_OFF
+                if (isRemoteMode) {
+                    AndroidEquiConnect.sendToActiveRemote(EquiCommand(type = EquiCommandType.CYCLE_REPEAT))
+                } else {
+                    controller?.let {
+                        val next = when (it.repeatMode) {
+                            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                            else -> Player.REPEAT_MODE_OFF
+                        }
+                        AppSettings.setRepeatMode(next)
+                        it.repeatMode = next
                     }
-                    // Persist the new repeat mode so it survives app restarts.
-                    AppSettings.setRepeatMode(next)
-                    // Nothing else to do here: PlaybackService watches the
-                    // repeat mode itself and takes AutoPlay's tracks out of
-                    // the queue for the duration of repeat-all — and, unlike
-                    // this screen, is still around to put them back when the
-                    // loop ends.
-                    it.repeatMode = next
                 }
             },
             onToggleAutoplay = {
-                // PlaybackService owns the setting and queue extension so
-                // this path and the notification use exactly one loader.
                 controller?.toggleAutoplay()
             },
             onJumpTo = { index ->
-                controller?.let { c ->
-                    // The session applies the jump plan to its own player (see
-                    // its seekTo override); editing the queue from here would
-                    // round-trip every item through the controller and lose
-                    // their bounded-window metadata.
-                    c.seekTo(index, 0L)
-                    c.play()
+                if (isRemoteMode) {
+                    AndroidEquiConnect.sendToActiveRemote(EquiCommand(type = EquiCommandType.JUMP_TO, queueIndex = index))
+                } else {
+                    controller?.let { c ->
+                        c.seekTo(index, 0L)
+                        c.play()
+                    }
                 }
             },
             onRemoveFromQueue = { controller?.removeMediaItem(it) },
@@ -2613,7 +2673,7 @@ private fun EquinoxApp(
     val activeColorTheme by AppSettings.colorTheme.collectAsStateWithLifecycle()
     val playingArtworkPalette = rememberArtworkPalette(
         imageUrl = if (activeColorTheme == com.personal.equinox.data.settings.ColorTheme.MONOCHROME) {
-            player.song?.thumbnailUrl
+            effectiveSong?.thumbnailUrl
         } else {
             null
         },
@@ -2623,11 +2683,11 @@ private fun EquinoxApp(
     val equinoxScheme = remember(
         baseScheme,
         activeColorTheme,
-        player.song?.thumbnailUrl,
+        effectiveSong?.thumbnailUrl,
         playingArtworkPalette.accent,
     ) {
         if (activeColorTheme == com.personal.equinox.data.settings.ColorTheme.MONOCHROME &&
-            player.song != null
+            effectiveSong != null
         ) {
             val accent = playingArtworkPalette.accent
             val onAccent = if (accent.luminance() > 0.45f) Color.Black else Color.White
@@ -2797,8 +2857,8 @@ private fun EquinoxApp(
                             HistoryScreen(
                                 state = historyState,
                                 listState = historyListState,
-                                currentSong = player.song,
-                                isPlaying = player.isPlaying,
+                                currentSong = effectiveSong,
+                                isPlaying = effectiveIsPlaying,
                                 onSongClick = { songs, index ->
                                     playFrom(songs, index, QueueSource(historyLabel, PlaybackSourceType.HISTORY))
                                 },
@@ -3114,8 +3174,8 @@ private fun EquinoxApp(
                             val reordering = reorderTarget?.takeIf { it.browseId == page.browseId }
                             DetailScreen(
                                 page = page,
-                                currentSong = player.song,
-                                isPlaying = player.isPlaying,
+                                currentSong = effectiveSong,
+                                isPlaying = effectiveIsPlaying,
                                 listState = pageDetailListState,
                                 activeShelf = detailActiveShelf,
                                 onActiveShelfChange = { shelf ->
@@ -3222,8 +3282,8 @@ private fun EquinoxApp(
                             TAB_HOME -> HomeScreen(
                                 state = homeState,
                                 listState = homeListState,
-                                currentSong = player.song,
-                                isPlaying = player.isPlaying,
+                                currentSong = effectiveSong,
+                                isPlaying = effectiveIsPlaying,
                                 title = stringResource(R.string.listen_now),
                                 signedIn = signedIn,
                                 onSignIn = { webSession = WebSessionMode.SIGN_IN },
@@ -3323,8 +3383,8 @@ private fun EquinoxApp(
                                 query = query,
                                 onQueryChange = viewModel::onQueryChange,
                                 filter = filter,
-                                currentSong = player.song,
-                                isPlaying = player.isPlaying,
+                                currentSong = effectiveSong,
+                                isPlaying = effectiveIsPlaying,
                                 onFilterChange = viewModel::onFilterChange,
                                 results = results,
                                 loadingMore = searchLoadingMore,
@@ -3902,7 +3962,7 @@ private fun EquinoxApp(
                 if (showBottomChrome) {
                 // Drawn before the bars so their own glass reads on top of it.
                 BottomFadeScrim(
-                    withMiniPlayer = player.song != null,
+                    withMiniPlayer = effectiveSong != null,
                     // Not the wash: by the foot of the screen the page has finished
                     // easing out of it and into this, so this is what is actually
                     // under the tab bar.
@@ -3942,23 +4002,28 @@ private fun EquinoxApp(
                         .onSizeChanged { floatingBarsHeight.intValue = it.height },
                 ) {
                     QueueActionNoticeHost(queueNotice)
-                    // Liquid glass replaces the two stacked bars with the single
-                    // component they are stacked to imitate: the now playing
-                    // controls dock into the tab bar rather than riding above it,
-                    // and the pair folds together on scroll. See [GlassNavBar].
+                    if (activeRemotePeer != null || equiPeers.isNotEmpty()) {
+                        EquiConnectBar(
+                            activeRemotePeer = activeRemotePeer,
+                            peers = equiPeers,
+                            onOpenSheet = AndroidEquiConnect::openSheet,
+                            onSwitchToThisPhone = AndroidEquiConnect::switchToThisPhone,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                    }
                     GlassNavBar(
                         tabs = tabs,
                         selectedIndex = selectedTab,
                         onTabSelected = onTabSelected,
                         scrollConnection = navBarScroll,
-                        song = player.song,
-                        isPlaying = player.isPlaying,
+                        song = effectiveSong,
+                        isPlaying = effectiveIsPlaying,
                         isLoading = playPauseBusy,
                         onPlayPause = {
                             togglePlayPause()
                         },
-                        onNext = { controller?.seekToNextMediaItem() },
-                        onPrevious = { controller?.seekToPrevious() },
+                        onNext = skipNextAction,
+                        onPrevious = skipPreviousAction,
                         onExpand = if (reducePlayerMotion) {
                             { showNowPlaying = true }
                         } else {
@@ -3969,37 +4034,40 @@ private fun EquinoxApp(
                         dock = activeDock,
                         pull = playerSheetMotion.takeIf { !reducePlayerMotion },
                         progress = {
-                            val d = player.durationMs
-                            if (d > 0L) (player.position.positionMs.toFloat() / d.toFloat()).coerceIn(0f, 1f) else 0f
+                            val d = effectiveDurationMs
+                            if (d > 0L) (effectivePosition.positionMs.toFloat() / d.toFloat()).coerceIn(0f, 1f) else 0f
                         },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        // Capped and centred rather than run to the page's edges
-                        // — see [FLOATING_BAR_MAX_WIDTH]. It sits on the Column
-                        // rather than on each bar so the two are held to the same
-                        // width and keep the shared left and right edge they have
-                        // on a phone. Before fillMaxWidth, so the fill has
-                        // already been bounded by the time it is applied.
                         .widthIn(max = FLOATING_BAR_MAX_WIDTH)
                         .fillMaxWidth()
                         .onSizeChanged { floatingBarsHeight.intValue = it.height },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     QueueActionNoticeHost(queueNotice)
-                    player.song?.let { song ->
+                    if (activeRemotePeer != null || equiPeers.isNotEmpty()) {
+                        EquiConnectBar(
+                            activeRemotePeer = activeRemotePeer,
+                            peers = equiPeers,
+                            onOpenSheet = AndroidEquiConnect::openSheet,
+                            onSwitchToThisPhone = AndroidEquiConnect::switchToThisPhone,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                    }
+                    effectiveSong?.let { song ->
                         MiniPlayer(
                             song = song,
-                            isPlaying = player.isPlaying,
+                            isPlaying = effectiveIsPlaying,
                             isLoading = playPauseBusy,
                             hazeState = hazeState,
                             onPlayPause = {
                                 togglePlayPause()
                             },
-                            onNext = { controller?.seekToNextMediaItem() },
-                            onPrevious = { controller?.seekToPrevious() },
+                            onNext = skipNextAction,
+                            onPrevious = skipPreviousAction,
                             onExpand = if (reducePlayerMotion) {
                                 { showNowPlaying = true }
                             } else {
@@ -4010,8 +4078,8 @@ private fun EquinoxApp(
                             dock = activeDock,
                             pull = playerSheetMotion.takeIf { !reducePlayerMotion },
                             progress = {
-                                val d = player.durationMs
-                                if (d > 0L) (player.position.positionMs.toFloat() / d.toFloat()).coerceIn(0f, 1f) else 0f
+                                val d = effectiveDurationMs
+                                if (d > 0L) (effectivePosition.positionMs.toFloat() / d.toFloat()).coerceIn(0f, 1f) else 0f
                             },
                             modifier = Modifier.fillMaxWidth(),
                         )

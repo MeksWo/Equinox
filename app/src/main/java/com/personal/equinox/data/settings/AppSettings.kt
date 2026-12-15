@@ -268,6 +268,7 @@ object AppSettings {
     val equiConnectDeviceId = MutableStateFlow("")
     val equiConnectDeviceName = MutableStateFlow("")
     val equiConnectRelayUrl = MutableStateFlow("")
+    val equiConnectLastHost = MutableStateFlow("")
 
     /** Whether the active network charges for data. `null` while offline. */
     val meteredConnection = MutableStateFlow<Boolean?>(null)
@@ -1135,6 +1136,7 @@ object AppSettings {
             .ifBlank { "Equinox Android" }
         equiConnectDeviceName.value = prefs.getString(KEY_EQUI_CONNECT_DEVICE_NAME, defaultName).orEmpty().ifBlank { defaultName }
         equiConnectRelayUrl.value = prefs.getString(KEY_EQUI_CONNECT_RELAY_URL, "").orEmpty()
+        equiConnectLastHost.value = prefs.getString(KEY_EQUI_CONNECT_LAST_HOST, "").orEmpty()
     }
 
     /**
@@ -1826,6 +1828,13 @@ object AppSettings {
         prefs.edit().putString(KEY_EQUI_CONNECT_RELAY_URL, cleaned).apply()
     }
 
+    fun setEquiConnectLastHost(value: String) {
+        val cleaned = value.trim()
+        if (cleaned == equiConnectLastHost.value) return
+        equiConnectLastHost.value = cleaned
+        prefs.edit().putString(KEY_EQUI_CONNECT_LAST_HOST, cleaned).apply()
+    }
+
     fun setLastfmPrimaryArtistOnly(value: Boolean) {
         lastfmPrimaryArtistOnly.value = value
         prefs.edit().putBoolean(KEY_LASTFM_PRIMARY_ARTIST_ONLY, value).apply()
@@ -2213,6 +2222,7 @@ object AppSettings {
         KEY_LOCAL_MUSIC_FOLDER_URI,
         KEY_LAST_VERSION_CODE,
         KEY_ONBOARDING_COMPLETE,
+        KEY_EQUI_CONNECT_LAST_HOST,
     )
 
     const val DEFAULT_CACHE_LIMIT_BYTES = 512L * 1024 * 1024
@@ -2361,6 +2371,7 @@ object AppSettings {
     private const val KEY_EQUI_CONNECT_DEVICE_ID = "equi_connect_device_id"
     private const val KEY_EQUI_CONNECT_DEVICE_NAME = "equi_connect_device_name"
     private const val KEY_EQUI_CONNECT_RELAY_URL = "equi_connect_relay_url"
+    private const val KEY_EQUI_CONNECT_LAST_HOST = "equi_connect_last_host"
 }
 
 

@@ -60,17 +60,6 @@ data class EquiDeviceBeacon(
     val sentAtMs: Long = 0L,
 )
 
-data class EquiPeerDevice(
-    val beacon: EquiDeviceBeacon,
-    val hostAddress: String,
-    val lastSeenMs: Long,
-) {
-    val deviceId: String get() = beacon.deviceId
-    val deviceName: String get() = beacon.deviceName
-    val platform: EquiDevicePlatform get() = beacon.platform
-    val baseUrl: String get() = "http://$hostAddress:${beacon.httpPort}"
-}
-
 @Serializable
 data class EquiPlaybackSnapshot(
     val deviceId: String,
@@ -86,7 +75,33 @@ data class EquiPlaybackSnapshot(
     val shuffleEnabled: Boolean = false,
     val repeatMode: Int = 0,
     val updatedAtMs: Long = 0L,
-)
+) {
+    /** Smoothly estimates current position from the last snapshot timestamp while playing. */
+    fun interpolatedPositionMs(nowMs: Long = System.currentTimeMillis()): Long {
+        if (!isPlaying || updatedAtMs <= 0L) return positionMs.coerceAtLeast(0L)
+        val delta = (nowMs - updatedAtMs).coerceIn(0L, 6_000L)
+        val est = positionMs + delta
+        return if (durationMs > 0L) est.coerceIn(0L, durationMs) else est.coerceAtLeast(0L)
+    }
+}
+
+data class EquiPeerDevice(
+    val beacon: EquiDeviceBeacon,
+    val hostAddress: String,
+    val lastSeenMs: Long,
+    val snapshot: EquiPlaybackSnapshot? = null,
+    val viaMailbox: Boolean = false,
+) {
+    val deviceId: String get() = beacon.deviceId
+    val deviceName: String get() = beacon.deviceName
+    val platform: EquiDevicePlatform get() = beacon.platform
+    val baseUrl: String get() = "http://$hostAddress:${beacon.httpPort}"
+    val isPlaying: Boolean get() = snapshot?.isPlaying ?: beacon.isPlaying
+    val activeTitle: String? get() = snapshot?.currentTrack?.title ?: beacon.nowPlayingTitle
+    val activeArtist: String? get() = snapshot?.currentTrack?.artist ?: beacon.nowPlayingArtist
+    val activeVideoId: String? get() = snapshot?.currentTrack?.videoId ?: beacon.nowPlayingVideoId
+    val activeVolume: Float get() = snapshot?.volume ?: beacon.volume
+}
 
 @Serializable
 enum class EquiCommandType {
@@ -100,6 +115,7 @@ enum class EquiCommandType {
     TOGGLE_SHUFFLE,
     CYCLE_REPEAT,
     HANDOFF,
+    PLAY_SONGS,
     ADD_TO_QUEUE,
     PLAY_NEXT,
     JUMP_TO,
@@ -115,6 +131,21 @@ data class EquiCommand(
     val queue: List<EquiTrackDto> = emptyList(),
     val isPlaying: Boolean = true,
     val senderName: String = "",
+)
+
+@Serializable
+data class EquiHeartbeatRequest(
+    val snapshot: EquiPlaybackSnapshot,
+    val httpPort: Int,
+    val jamRoomCode: String? = null,
+)
+
+@Serializable
+data class EquiHeartbeatResponse(
+    val snapshot: EquiPlaybackSnapshot,
+    val httpPort: Int,
+    val pendingCommands: List<EquiCommand> = emptyList(),
+    val jamRoomCode: String? = null,
 )
 
 @Serializable
@@ -169,6 +200,7 @@ interface EquiConnectBridge {
     )
 }
 
-const val EQUI_CONNECT_PROTOCOL_VERSION = 1
+const val EQUI_CONNECT_PROTOCOL_VERSION = 2
 const val EQUI_CONNECT_UDP_PORT = 45820
+const val EQUI_CONNECT_MULTICAST_GROUP = "239.255.45.82"
 const val EQUI_CONNECT_DEFAULT_HTTP_PORT = 45821

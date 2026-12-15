@@ -3,6 +3,13 @@
 All notable changes, bug fixes, and feature additions to Equinox are documented here.
 Every release increments `equinoxVersionCode` and `equinoxVersionName` in `build.gradle.kts`, updates this changelog, and publishes signed APKs to GitHub Releases. GitHub Releases automatically retains only the 5 newest published releases via `.github/workflows/prune-releases.yml`.
 
+## [v1.0.4] - 2026-12-15
+### Spotify-Style Equi Connect (Live Sync, Remote Control & 1-Tap Output Switch)
+- **Live Main-Player Mirroring**: When Equinox Desktop (Windows) or another Equinox device plays on the same Wi-Fi, the Android MiniPlayer, Now Playing screen, synced lyrics, queue, and dynamic artwork accent automatically mirror the active song and live progress.
+- **Free Cross-Device Control**: Tap Play/Pause, Next, Previous, Seek, Shuffle, Repeat, Volume, or pick any song, album, playlist, or search result on Android to immediately control playback on your PC (and vice versa).
+- **1-Tap Audio Output Switching**: Added a live `Listening on <Device>` bar above the MiniPlayer and redesigned the **Connect to a device** picker (plus integrated Equi Connect directly into the Now Playing Audio Output / Cast picker) to move audio between Phone and PC at the exact millisecond.
+- **Resilient Local Discovery**: Upgraded the LAN sync engine with IPv4 multicast, continuous bidirectional heartbeat sync with command mailbox delivery (works even behind NAT/emulators and strict routers), saved host auto-reconnect, and a collapsible manual IP fallback while keeping `usesCleartextTraffic="false"`.
+
 ## [v1.0.3] - 2026-12-15
 ### Equi Connect (Device Remote, Handoff & Jam) + Desktop Companion Link
 - **Equi Connect (Same Wi-Fi Auto-Discovery, Zero QR)**:

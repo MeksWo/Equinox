@@ -17,6 +17,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,19 +42,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.personal.equinox.R
+import com.personal.equinox.connect.AndroidEquiConnect
+import com.personal.equinox.connect.EquiDevicePlatform
 import com.personal.equinox.playback.cast.CastController
 import com.personal.equinox.ui.haptics.Haptic
 import com.personal.equinox.ui.haptics.rememberHaptics
 import dev.chrisbanes.haze.HazeState
 
 /**
- * Where to send the music: the receivers on this network, opened from the
- * output drawer's Cast row.
- *
- * Drawn in [AudioPopupCard], the card the audio pipeline readout uses, so the
- * two popups off the same drawer are visibly one family. The list is live —
- * receivers are found, and lost, while it is open — and the router is asked to
- * scan for as long as it is, which is the only time that is worth its cost.
+ * Where to send the music: Equi Connect devices (Windows Desktop / phones on the same Wi-Fi)
+ * and Cast receivers on this network, opened from the output drawer.
  */
 @Composable
 fun CastDialog(
@@ -59,9 +60,9 @@ fun CastDialog(
     modifier: Modifier = Modifier,
 ) {
     val cast by CastController.state.collectAsStateWithLifecycle()
+    val equiPeers by AndroidEquiConnect.peers.collectAsStateWithLifecycle()
+    val activeEquiPeerId by AndroidEquiConnect.activeTargetPeerId.collectAsStateWithLifecycle()
     val haptics = rememberHaptics()
-    // Set by tapping a receiver, so the popup closes itself when that receiver
-    // connects — but not when somebody opens it while already casting.
     var picked by remember { mutableStateOf(false) }
 
     DisposableEffect(cast.supported) {
@@ -82,26 +83,88 @@ fun CastDialog(
     ) {
         Column(Modifier.fillMaxWidth()) {
             PipelineRule(Modifier)
-            if (cast.devices.isEmpty()) {
-                SearchingRow()
-            } else {
-                cast.devices.forEach { device ->
-                    CastDeviceRow(
-                        name = device.name,
-                        connecting = device.connecting,
-                        connected = cast.casting && device.connected,
-                        onClick = {
-                            if (!device.connected) {
-                                haptics.play(Haptic.Select)
-                                picked = true
-                                CastController.connect(device.id)
-                            }
-                        },
-                    )
-                    PipelineRule(Modifier.padding(start = 56.dp))
-                }
+
+            // Equi Connect devices (same Wi-Fi auto-discovery)
+            equiPeers.forEach { peer ->
+                val isSelected = activeEquiPeerId == peer.deviceId
+                CastDeviceRow(
+                    name = peer.deviceName,
+                    icon = if (peer.platform == EquiDevicePlatform.WINDOWS) {
+                        Icons.Rounded.Computer
+                    } else {
+                        Icons.Rounded.PhoneAndroid
+                    },
+                    subtitle = when {
+                        isSelected -> "Listening on this device"
+                        !peer.activeTitle.isNullOrBlank() -> peer.activeTitle
+                        else -> "Equi Connect"
+                    },
+                    connecting = false,
+                    connected = isSelected,
+                    onClick = {
+                        haptics.play(Haptic.Select)
+                        if (!isSelected) {
+                            AndroidEquiConnect.switchToPeer(peer)
+                        }
+                        onDismiss()
+                    },
+                )
+                PipelineRule(Modifier.padding(start = 56.dp))
             }
-            if (cast.casting) {
+
+            // Google Cast receivers
+            cast.devices.forEach { device ->
+                CastDeviceRow(
+                    name = device.name,
+                    icon = if (cast.casting && device.connected) Icons.Rounded.CastConnected else Icons.Rounded.Cast,
+                    subtitle = when {
+                        device.connecting -> stringResource(R.string.cast_device_connecting)
+                        cast.casting && device.connected -> stringResource(R.string.cast_device_connected)
+                        else -> null
+                    },
+                    connecting = device.connecting,
+                    connected = cast.casting && device.connected,
+                    onClick = {
+                        if (!device.connected) {
+                            haptics.play(Haptic.Select)
+                            picked = true
+                            CastController.connect(device.id)
+                        }
+                    },
+                )
+                PipelineRule(Modifier.padding(start = 56.dp))
+            }
+
+            if (equiPeers.isEmpty() && cast.devices.isEmpty()) {
+                SearchingRow()
+            }
+
+            // More Equi Connect options (manual IP / toggle)
+            CastDeviceRow(
+                name = "Equi Connect",
+                icon = Icons.Rounded.Devices,
+                subtitle = "Manage devices or connect by IP",
+                connecting = false,
+                connected = false,
+                onClick = {
+                    haptics.play(Haptic.Tap)
+                    onDismiss()
+                    AndroidEquiConnect.openSheet()
+                },
+            )
+
+            if (activeEquiPeerId != null) {
+                PipelineRule(Modifier)
+                CastActionRow(
+                    label = "Switch playback to this phone",
+                    onClick = {
+                        haptics.play(Haptic.Select)
+                        AndroidEquiConnect.switchToThisPhone()
+                        onDismiss()
+                    },
+                )
+            } else if (cast.casting) {
+                PipelineRule(Modifier)
                 CastActionRow(
                     label = stringResource(R.string.cast_stop),
                     onClick = {
@@ -118,6 +181,8 @@ fun CastDialog(
 @Composable
 private fun CastDeviceRow(
     name: String,
+    icon: ImageVector,
+    subtitle: String?,
     connecting: Boolean,
     connected: Boolean,
     onClick: () -> Unit,
@@ -134,7 +199,7 @@ private fun CastDeviceRow(
     ) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = if (connected) Icons.Rounded.CastConnected else Icons.Rounded.Cast,
+                imageVector = icon,
                 contentDescription = null,
                 tint = Color.White.copy(alpha = if (connected) 1f else 0.8f),
                 modifier = Modifier.size(20.dp),
@@ -152,14 +217,14 @@ private fun CastDeviceRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (connecting || connected) {
+            if (!subtitle.isNullOrBlank()) {
                 Text(
-                    text = stringResource(
-                        if (connecting) R.string.cast_device_connecting else R.string.cast_device_connected,
-                    ),
+                    text = subtitle,
                     modifier = Modifier.padding(top = 1.dp),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
                     color = Color.White.copy(alpha = 0.6f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

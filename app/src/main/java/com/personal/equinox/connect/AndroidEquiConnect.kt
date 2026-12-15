@@ -8,6 +8,7 @@ import android.os.Looper
 import android.widget.Toast
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
+import com.personal.equinox.data.model.Song
 import com.personal.equinox.data.settings.AppSettings
 import com.personal.equinox.playback.PlayerState
 import com.personal.equinox.playback.QueueShuffle
@@ -25,10 +26,11 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Android-side singleton manager for **Equi Connect**:
- * - Auto-discovers Equinox Desktop (Windows) and other Equinox Android devices on the same Wi-Fi (no QR needed).
- * - Exposes remote control (Play/Pause/Next/Prev/Seek/Volume) and 1-tap Handoff in both directions.
- * - Supports joining/hosting Equi Connect Music Jam rooms (Same Wi-Fi & Worldwide).
+ * Android-side singleton manager for Spotify-style Equi Connect:
+ * - Auto-discovers Equinox Desktop and other Equinox devices on the same Wi-Fi (plus emulator gateway).
+ * - Continuously mirrors live playback state both ways.
+ * - Routes Play/Pause/Next/Prev/Seek/Volume/Track selection to the active output device.
+ * - Transfers audio output between this phone and any peer with one tap.
  */
 object AndroidEquiConnect {
     const val DESKTOP_REPO_URL = "https://github.com/MeksWo/Equinox-Desktop"
@@ -42,6 +44,10 @@ object AndroidEquiConnect {
     private var mediaController: MediaController? = null
     @Volatile
     private var latestPlayerState: PlayerState = PlayerState()
+    @Volatile
+    private var lastSyncedPositionMs: Long = 0L
+    @Volatile
+    private var lastSyncedPositionAtMs: Long = 0L
 
     private var multicastLock: WifiManager.MulticastLock? = null
 
@@ -55,6 +61,7 @@ object AndroidEquiConnect {
 
         override fun captureSnapshot(): EquiPlaybackSnapshot {
             val st = latestPlayerState
+            val pos = currentPositionEstimate(st)
             return EquiPlaybackSnapshot(
                 deviceId = deviceId(),
                 deviceName = deviceName(),
@@ -63,7 +70,7 @@ object AndroidEquiConnect {
                 queue = st.queue.take(40).map { it.toEquiTrack() },
                 queueIndex = st.queueIndex,
                 isPlaying = st.isPlaying,
-                positionMs = st.position.positionMs,
+                positionMs = pos,
                 durationMs = st.durationMs,
                 volume = readMediaVolume(),
                 shuffleEnabled = QueueShuffle.enabled.value,
@@ -82,15 +89,21 @@ object AndroidEquiConnect {
                 EquiCommandType.PAUSE -> runOnMain { ctrl.pause() }
                 EquiCommandType.NEXT -> runOnMain { ctrl.seekToNext() }
                 EquiCommandType.PREVIOUS -> runOnMain { ctrl.seekToPrevious() }
-                EquiCommandType.SEEK -> runOnMain { ctrl.seekTo(command.positionMs.coerceAtLeast(0L)) }
+                EquiCommandType.SEEK -> runOnMain {
+                    val target = command.positionMs.coerceAtLeast(0L)
+                    ctrl.seekTo(target)
+                    recordPositionAnchor(target)
+                }
                 EquiCommandType.SET_VOLUME -> setMediaVolume(command.volume)
                 EquiCommandType.TOGGLE_SHUFFLE -> runOnMain { ctrl.toggleShuffle() }
                 EquiCommandType.CYCLE_REPEAT -> runOnMain {
-                    ctrl.repeatMode = when (ctrl.repeatMode) {
+                    val next = when (ctrl.repeatMode) {
                         Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
                         Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
                         else -> Player.REPEAT_MODE_OFF
                     }
+                    AppSettings.setRepeatMode(next)
+                    ctrl.repeatMode = next
                 }
                 EquiCommandType.JUMP_TO -> runOnMain {
                     if (command.queueIndex in 0 until ctrl.mediaItemCount) {
@@ -107,7 +120,7 @@ object AndroidEquiConnect {
                         ctrl.addMediaItem(nextIdx, t.toSong().toMediaItem())
                     }
                 }
-                EquiCommandType.HANDOFF -> {
+                EquiCommandType.PLAY_SONGS, EquiCommandType.HANDOFF -> {
                     val songs = command.queue.map { it.toSong() }
                         .ifEmpty { listOfNotNull(command.track?.toSong()) }
                     if (songs.isNotEmpty()) {
@@ -117,11 +130,14 @@ object AndroidEquiConnect {
                                 ctrl.playSongs(
                                     songs = songs,
                                     startIndex = idx,
-                                    startPositionMs = command.positionMs,
+                                    startPositionMs = command.positionMs.coerceAtLeast(0L),
                                     autoPlay = command.isPlaying,
                                 )
+                                recordPositionAnchor(command.positionMs.coerceAtLeast(0L))
                             }
-                            showToast("Continuing from ${command.senderName.ifBlank { "Equinox Desktop" }}")
+                            if (command.type == EquiCommandType.HANDOFF) {
+                                showToast("Playing on ${deviceName()}")
+                            }
                         }
                     }
                 }
@@ -167,6 +183,8 @@ object AndroidEquiConnect {
 
     val lan: EquiConnectLanEngine = EquiConnectLanEngine(
         bridge = bridge,
+        savedHostProvider = { AppSettings.equiConnectLastHost.value },
+        onHostDiscovered = { host -> AppSettings.setEquiConnectLastHost(host) },
         activeJamCodeProvider = { jam.activeHostedLanRoomCode() },
         localJamGetHandler = { code -> jam.handleIncomingLanGet(code) },
         localJamJoinHandler = { code, member -> jam.handleIncomingLanJoin(code, member) },
@@ -180,6 +198,14 @@ object AndroidEquiConnect {
         lanAddressProvider = { lan.localLanIpHint() },
         onNotify = ::showToast,
     )
+
+    val peers: StateFlow<List<EquiPeerDevice>> get() = lan.peers
+    val activeTargetPeerId: StateFlow<String?> get() = lan.activeTargetPeerId
+    val activeRemoteState: StateFlow<EquiPlaybackSnapshot?> get() = lan.activeRemoteState
+
+    fun isRemoteControlling(): Boolean = lan.activeTargetPeerId.value != null
+
+    fun activePeer(): EquiPeerDevice? = lan.activeRemotePeer()
 
     fun attach(context: Context, controller: MediaController?) {
         appContext = context.applicationContext
@@ -195,6 +221,7 @@ object AndroidEquiConnect {
 
     fun updatePlayerState(state: PlayerState) {
         latestPlayerState = state
+        recordPositionAnchor(state.position.positionMs)
     }
 
     fun setEnabled(context: Context, enabled: Boolean) {
@@ -216,27 +243,67 @@ object AndroidEquiConnect {
         _sheetVisible.value = false
     }
 
-    fun sendToPeer(peer: EquiPeerDevice, command: EquiCommand) {
+    fun switchToThisPhone() {
         scope.launch {
-            lan.sendCommand(peer, command.copy(senderName = bridge.deviceName()))
-                .onFailure { showToast("Could not reach ${peer.deviceName}") }
+            lan.switchOutputToLocal()
+                .onSuccess { showToast("Playing on this phone") }
+                .onFailure { showToast(it.message ?: "Could not switch playback") }
         }
     }
 
-    fun handoffToPeer(peer: EquiPeerDevice) {
+    fun switchToPeer(peer: EquiPeerDevice) {
         scope.launch {
-            lan.handoffToPeer(peer)
-                .onSuccess { showToast("Handed off playback to ${peer.deviceName}") }
-                .onFailure { showToast(it.message ?: "Handoff failed") }
+            lan.switchOutputToPeer(peer)
+                .onSuccess { showToast("Listening on ${peer.deviceName}") }
+                .onFailure { showToast(it.message ?: "Could not connect to ${peer.deviceName}") }
         }
     }
 
-    fun pullFromPeer(peer: EquiPeerDevice) {
+    fun sendToActiveRemote(command: EquiCommand) {
         scope.launch {
-            lan.pullFromPeer(peer)
-                .onSuccess { showToast("Playing here from ${peer.deviceName}") }
-                .onFailure { showToast(it.message ?: "Could not pull playback") }
+            lan.sendToActiveRemote(command.copy(senderName = bridge.deviceName()))
+                .onFailure { showToast(it.message ?: "Device unreachable") }
         }
+    }
+
+    fun playSongsOnActiveRemote(songs: List<Song>, startIndex: Int) {
+        if (songs.isEmpty()) return
+        val dtos = songs.take(40).map { it.toEquiTrack() }
+        val idx = startIndex.coerceIn(0, dtos.lastIndex)
+        scope.launch {
+            lan.playSongsOnActiveRemote(dtos, idx)
+                .onFailure { showToast(it.message ?: "Device unreachable") }
+        }
+    }
+
+    fun probeHost(hostInput: String, onResult: (Result<EquiPeerDevice>) -> Unit = {}) {
+        scope.launch {
+            val res = lan.probeDirectHost(hostInput)
+            res.onSuccess { peer ->
+                showToast("Connected to ${peer.deviceName}")
+            }
+            runOnMain { onResult(res) }
+        }
+    }
+
+    private fun recordPositionAnchor(posMs: Long) {
+        lastSyncedPositionMs = posMs.coerceAtLeast(0L)
+        lastSyncedPositionAtMs = System.currentTimeMillis()
+    }
+
+    private fun currentPositionEstimate(st: PlayerState): Long {
+        val reported = st.position.positionMs.coerceAtLeast(0L)
+        // While foregrounded, PlaybackPosition ticks every 500ms; if backgrounded, extrapolate smoothly.
+        val now = System.currentTimeMillis()
+        if (reported != lastSyncedPositionMs) {
+            lastSyncedPositionMs = reported
+            lastSyncedPositionAtMs = now
+            return reported
+        }
+        if (!st.isPlaying || lastSyncedPositionAtMs <= 0L) return reported
+        val delta = (now - lastSyncedPositionAtMs).coerceIn(0L, 600_000L)
+        val est = reported + delta
+        return if (st.durationMs > 0L) est.coerceIn(0L, st.durationMs) else est
     }
 
     private fun readMediaVolume(): Float {
