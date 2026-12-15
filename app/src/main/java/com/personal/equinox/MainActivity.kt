@@ -192,9 +192,11 @@ import com.personal.equinox.playback.AudioCache
 import com.personal.equinox.playback.LinkRequest
 import com.personal.equinox.playback.MusicLink
 import com.personal.equinox.playback.OriginalVersion
+import com.personal.equinox.connect.AndroidEquiConnect
 import com.personal.equinox.data.AppUpdateChecker
 import com.personal.equinox.playback.PlayerDeepLink
 import com.personal.equinox.ui.components.AppUpdateDialog
+import com.personal.equinox.ui.components.EquiConnectSheet
 import com.personal.equinox.playback.QueueBuilder
 import com.personal.equinox.playback.QueueCoordinator
 import com.personal.equinox.playback.QueueCoordinator.asQueueEntry
@@ -614,6 +616,7 @@ private fun EquinoxApp(
     }
     val updateState by AppUpdateChecker.state.collectAsStateWithLifecycle()
     val updateDialogVisible by AppUpdateChecker.dialogVisible.collectAsStateWithLifecycle()
+    val equiConnectSheetVisible by AndroidEquiConnect.sheetVisible.collectAsStateWithLifecycle()
     val openUpdateRequested by AppUpdateChecker.pendingOpenFromNotification.collectAsStateWithLifecycle()
     LaunchedEffect(openUpdateRequested) {
         if (openUpdateRequested) {
@@ -1018,7 +1021,14 @@ private fun EquinoxApp(
     // A music video's picture follows this controller's clock — see [MusicVideoEngine].
     DisposableEffect(controller) {
         MusicVideoEngine.attach(controller)
-        onDispose { MusicVideoEngine.attach(null) }
+        AndroidEquiConnect.attach(context, controller)
+        onDispose {
+            MusicVideoEngine.attach(null)
+            AndroidEquiConnect.attach(context, null)
+        }
+    }
+    LaunchedEffect(player.song, player.isPlaying, player.queueIndex, player.queue.size, player.durationMs) {
+        AndroidEquiConnect.updatePlayerState(player)
     }
     // A resume in a party is performed on the instant the server schedules, not
     // when it was pressed, and nothing about the player moves in between — so
@@ -4612,6 +4622,11 @@ private fun EquinoxApp(
             AppUpdateDialog(
                 state = updateState,
                 onDismiss = AppUpdateChecker::dismissDialog,
+            )
+        }
+        if (equiConnectSheetVisible) {
+            EquiConnectSheet(
+                onDismiss = AndroidEquiConnect::dismissSheet,
             )
         }
 

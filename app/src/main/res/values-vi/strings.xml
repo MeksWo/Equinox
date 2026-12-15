@@ -1342,4 +1342,9 @@
     <string name="update_download_failed">Download failed (%1$s).</string>
     <string name="update_download_failed_generic">APK download interrupted. Try again or download via browser.</string>
     <string name="update_invalid_apk">Downloaded file did not verify as an Equinox APK.</string>
+    <string name="equi_connect_title">Equi Connect</string>
+    <string name="equi_connect_subtitle">Điều khiển Equinox Desktop trên cùng Wi-Fi và chuyển phát nhạc</string>
+    <string name="equi_connect_devices_online">%1$d thiết bị trực tuyến</string>
+    <string name="equinox_desktop_title">Equinox cho Windows (Alpha)</string>
+    <string name="equinox_desktop_subtitle">Mở MeksWo/Equinox-Desktop trên GitHub</string>
 </resources>

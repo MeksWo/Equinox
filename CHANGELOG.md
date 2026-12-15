@@ -3,6 +3,16 @@
 All notable changes, bug fixes, and feature additions to Equinox are documented here.
 Every release increments `equinoxVersionCode` and `equinoxVersionName` in `build.gradle.kts`, updates this changelog, and publishes signed APKs to GitHub Releases. GitHub Releases automatically retains only the 5 newest published releases via `.github/workflows/prune-releases.yml`.
 
+## [v1.0.3] - 2026-12-15
+### Equi Connect (Device Remote, Handoff & Jam) + Desktop Companion Link
+- **Equi Connect (Same Wi-Fi Auto-Discovery, Zero QR)**:
+  - Automatically discovers Equinox Desktop (Windows) and other Equinox Android devices on the same Wi-Fi network using UDP beacons and a private-LAN TCP control server (while keeping `usesCleartextTraffic="false"` for all internet traffic).
+  - Control Play/Pause, Next, Previous, and Volume on your laptop directly from your phone (and control your phone from your laptop) in real time.
+  - **1-Tap Playback Handoff**: Tap **Play on Laptop** or **Continue Here** to move the active track, queue, and exact millisecond position seamlessly between Android and Windows.
+  - **Equi Connect Music Jam**: Join active Music Jam rooms (`EQX-XXXX`) straight from the Equi Connect sheet in Settings.
+- **Equinox Desktop Companion**:
+  - Added a direct **Equinox for Windows (Alpha)** shortcut inside Settings and the Equi Connect sheet linking to the dedicated [MeksWo/Equinox-Desktop](https://github.com/MeksWo/Equinox-Desktop) repository.
+
 ## [v1.0.2] - 2026-12-08
 ### Rich Update Notifications, Release Retention & Reliability Fixes
 - **Rich Changelog Notifications (`BigTextStyle`)**: Status-bar update notifications now display the new version title (`Equinox vX.Y.Z`), matched APK size in the subtext, a concise lead-change preview when collapsed, and a clean multi-bullet changelog summary when expanded (skipping boilerplate APK tables and raw compare URLs).

@@ -120,6 +120,11 @@
     <string name="update_view_on_github">Lihat catatan rilis di GitHub</string>
     <string name="update_skip_version">Lewati</string>
     <string name="update_later">Nanti</string>
+    <string name="equi_connect_title">Equi Connect</string>
+    <string name="equi_connect_subtitle">Kontrol Equinox Desktop di Wi-Fi yang sama dan oper lagu otomatis</string>
+    <string name="equi_connect_devices_online">%1$d perangkat aktif</string>
+    <string name="equinox_desktop_title">Equinox untuk Windows (Alpha)</string>
+    <string name="equinox_desktop_subtitle">Buka repo MeksWo/Equinox-Desktop di GitHub</string>
     <string name="update_downloading_title">Mengunduh %1$s</string>
     <string name="update_unknown_sources_hint">Jika diminta, izinkan Equinox memasang aplikasi lalu ketuk Pasang Sekarang.</string>
     <string name="update_check_failed">Gagal memeriksa pembaruan (%1$s).</string>

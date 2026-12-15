@@ -59,7 +59,7 @@
 | **Accurate Synced Lyrics** | Word- and line-synced multi-provider lyrics protected by unified `LyricsMatcher` identity validation (title normalization, live/remix/instrumental parity, multi-script artist overlap, duration & timestamp checks), live translation, and shareable PNG lyric cards. |
 | **Equinox Orbit** | Private, on-device weekly, monthly, yearly, and lifetime listening recaps rendered on a `1.68:1` Vinyl Sleeve card with interactive stories and shareable PNG posters. |
 | **Smart Data Management** | Separate Wi-Fi and cellular quality ceilings, dedicated **Data-Saver** mode (`~64 kbps`, lean buffer, prefetch & video disabled), and configurable local song caching. |
-| **Ecosystem & Android TV** | Android Auto browsing, Google Cast support, 3 home-screen widget formats (`2x2`, `4x2`, compact squircle), a `:tv` Android TV / Google TV build with browser QR sign-in, and companion support for **[Equinox Desktop for Windows (Alpha)](https://github.com/MeksWo/Equinox-Desktop)**. |
+| **Equi Connect & Ecosystem** | **Equi Connect** automatic same-Wi-Fi discovery (zero QR) to remote-control and hand off playback with **[Equinox Desktop for Windows (Alpha)](https://github.com/MeksWo/Equinox-Desktop)**, join Music Jam rooms, Android Auto browsing, Google Cast, 3 home-screen widget formats (`2x2`, `4x2`, compact squircle), and `:tv` Android TV / Google TV support. |
 
 ---
 
@@ -69,10 +69,10 @@ Grab the latest signed APK from **[GitHub Releases](https://github.com/MeksWo/Eq
 
 | Variant | Target Devices | Direct Download |
 | :--- | :--- | :--- |
-| **`arm64-v8a`** *(Recommended)* | Most modern 64-bit Android phones | [Download `arm64-v8a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.2-arm64-v8a.apk) |
-| **`armeabi-v7a`** | Older 32-bit ARM Android phones | [Download `armeabi-v7a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.2-armeabi-v7a.apk) |
-| **`x86_64`** | Android emulators & x86_64 tablets | [Download `x86_64`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.2-x86_64.apk) |
-| **`universal`** | All Android ABIs in one package | [Download `universal`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.2-universal.apk) |
+| **`arm64-v8a`** *(Recommended)* | Most modern 64-bit Android phones | [Download `arm64-v8a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.3-arm64-v8a.apk) |
+| **`armeabi-v7a`** | Older 32-bit ARM Android phones | [Download `armeabi-v7a`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.3-armeabi-v7a.apk) |
+| **`x86_64`** | Android emulators & x86_64 tablets | [Download `x86_64`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.3-x86_64.apk) |
+| **`universal`** | All Android ABIs in one package | [Download `universal`](https://github.com/MeksWo/Equinox/releases/latest/download/Equinox-v1.0.3-universal.apk) |
 
 > Looking for the PC / Windows version? Visit the dedicated repository: **[Equinox Desktop for Windows (Alpha)](https://github.com/MeksWo/Equinox-Desktop)**.
 >

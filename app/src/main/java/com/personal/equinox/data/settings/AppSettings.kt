@@ -263,6 +263,12 @@ object AppSettings {
     /** Version tag the user chose to skip prompting for. */
     val skippedUpdateVersion = MutableStateFlow("")
 
+    /** Enable Equi Connect automatic same-Wi-Fi discovery and remote control. */
+    val equiConnectEnabled = MutableStateFlow(true)
+    val equiConnectDeviceId = MutableStateFlow("")
+    val equiConnectDeviceName = MutableStateFlow("")
+    val equiConnectRelayUrl = MutableStateFlow("")
+
     /** Whether the active network charges for data. `null` while offline. */
     val meteredConnection = MutableStateFlow<Boolean?>(null)
 
@@ -1112,6 +1118,23 @@ object AppSettings {
         discordInfoDismissed.value = prefs.getBoolean(KEY_DISCORD_INFO_DISMISSED, false)
         autoCheckUpdates.value = prefs.getBoolean(KEY_AUTO_CHECK_UPDATES, true)
         skippedUpdateVersion.value = prefs.getString(KEY_SKIPPED_UPDATE_VERSION, "").orEmpty()
+        equiConnectEnabled.value = prefs.getBoolean(KEY_EQUI_CONNECT_ENABLED, true)
+        val storedConnectId = prefs.getString(KEY_EQUI_CONNECT_DEVICE_ID, "").orEmpty()
+        if (storedConnectId.isBlank()) {
+            val freshId = "and-" + java.util.UUID.randomUUID().toString().take(8)
+            equiConnectDeviceId.value = freshId
+            prefs.edit().putString(KEY_EQUI_CONNECT_DEVICE_ID, freshId).apply()
+        } else {
+            equiConnectDeviceId.value = storedConnectId
+        }
+        val defaultName = listOf(android.os.Build.MANUFACTURER, android.os.Build.MODEL)
+            .map { it.orEmpty().trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .joinToString(" ")
+            .ifBlank { "Equinox Android" }
+        equiConnectDeviceName.value = prefs.getString(KEY_EQUI_CONNECT_DEVICE_NAME, defaultName).orEmpty().ifBlank { defaultName }
+        equiConnectRelayUrl.value = prefs.getString(KEY_EQUI_CONNECT_RELAY_URL, "").orEmpty()
     }
 
     /**
@@ -1786,6 +1809,23 @@ object AppSettings {
         prefs.edit().putString(KEY_SKIPPED_UPDATE_VERSION, value).apply()
     }
 
+    fun setEquiConnectEnabled(value: Boolean) {
+        equiConnectEnabled.value = value
+        prefs.edit().putBoolean(KEY_EQUI_CONNECT_ENABLED, value).apply()
+    }
+
+    fun setEquiConnectDeviceName(value: String) {
+        val cleaned = value.trim().ifBlank { "Equinox Android" }
+        equiConnectDeviceName.value = cleaned
+        prefs.edit().putString(KEY_EQUI_CONNECT_DEVICE_NAME, cleaned).apply()
+    }
+
+    fun setEquiConnectRelayUrl(value: String) {
+        val cleaned = value.trim().trimEnd('/')
+        equiConnectRelayUrl.value = cleaned
+        prefs.edit().putString(KEY_EQUI_CONNECT_RELAY_URL, cleaned).apply()
+    }
+
     fun setLastfmPrimaryArtistOnly(value: Boolean) {
         lastfmPrimaryArtistOnly.value = value
         prefs.edit().putBoolean(KEY_LASTFM_PRIMARY_ARTIST_ONLY, value).apply()
@@ -2317,6 +2357,10 @@ object AppSettings {
     private const val KEY_LAST_VERSION_CODE = "last_version_code"
     private const val KEY_AUTO_CHECK_UPDATES = "auto_check_updates"
     private const val KEY_SKIPPED_UPDATE_VERSION = "skipped_update_version"
+    private const val KEY_EQUI_CONNECT_ENABLED = "equi_connect_enabled"
+    private const val KEY_EQUI_CONNECT_DEVICE_ID = "equi_connect_device_id"
+    private const val KEY_EQUI_CONNECT_DEVICE_NAME = "equi_connect_device_name"
+    private const val KEY_EQUI_CONNECT_RELAY_URL = "equi_connect_relay_url"
 }
 
 

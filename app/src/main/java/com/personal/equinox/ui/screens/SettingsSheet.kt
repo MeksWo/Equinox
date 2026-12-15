@@ -1,5 +1,6 @@
 package com.personal.equinox.ui.screens
 
+import com.personal.equinox.connect.AndroidEquiConnect
 import com.personal.equinox.data.AppUpdateChecker
 import com.personal.equinox.ui.icons.EquinoxUiIcons
 import android.content.Context
@@ -76,6 +77,8 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlaylistPlay
+import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SurroundSound
@@ -337,6 +340,7 @@ fun SettingsScreen(
     var confirmClearSongCache by remember { mutableStateOf(false) }
     val autoCheckUpdates by AppSettings.autoCheckUpdates.collectAsStateWithLifecycle()
     val availableUpdate by AppUpdateChecker.availableUpdate.collectAsStateWithLifecycle()
+    val connectPeers by AndroidEquiConnect.lan.peers.collectAsStateWithLifecycle()
     var showPerformanceWarning by remember { mutableStateOf(false) }
     var showPerformanceConfirmation by remember { mutableStateOf(false) }
     val backupScope = rememberCoroutineScope()
@@ -575,6 +579,38 @@ fun SettingsScreen(
             }
 
             SearchableSettingsGroup(search, header = stringResource(R.string.software_update)) {
+                val equiConnectTitle = stringResource(R.string.equi_connect_title)
+                row(equiConnectTitle, "connect", "desktop", "windows", "remote", "jam", "handoff", "wifi") {
+                    SettingsRow(
+                        icon = Icons.Rounded.Devices,
+                        title = equiConnectTitle,
+                        badge = "${connectPeers.size}".takeIf { connectPeers.isNotEmpty() },
+                        subtitle = if (connectPeers.isNotEmpty()) {
+                            stringResource(R.string.equi_connect_devices_online, connectPeers.size)
+                        } else {
+                            stringResource(R.string.equi_connect_subtitle)
+                        },
+                        onClick = { AndroidEquiConnect.openSheet() },
+                    )
+                }
+                val desktopLinkTitle = stringResource(R.string.equinox_desktop_title)
+                row(desktopLinkTitle, "desktop", "windows", "pc", "github", "alpha") {
+                    SettingsRow(
+                        icon = Icons.Rounded.Computer,
+                        title = desktopLinkTitle,
+                        subtitle = stringResource(R.string.equinox_desktop_subtitle),
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(
+                                        android.content.Intent.ACTION_VIEW,
+                                        android.net.Uri.parse(AndroidEquiConnect.DESKTOP_REPO_URL),
+                                    ),
+                                )
+                            }
+                        },
+                    )
+                }
                 val updateTitle = stringResource(R.string.software_update)
                 row(updateTitle, "update", "version", "github", "release", "changelog", "apk") {
                     val found = availableUpdate
