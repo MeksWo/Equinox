@@ -48,11 +48,10 @@ anti-slop/
 AGENTS.md
 /output/
 
-# Built packages (release APKs/bundles are attached to releases, never committed)
+# Built packages & standalone desktop repo (managed separately in MeksWo/Equinox-Desktop)
 build_apks/
 build_desktop/
-desktop/appResources/**/*.dll
-desktop/appResources/**/*.7z
+equinox-desktop/
 *.apk
 *.aab
 
